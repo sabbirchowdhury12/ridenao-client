@@ -16,6 +16,11 @@ export type Car = {
   location: string;
   pricePerDay: number | string;
   imageUrl: string;
+  images: string[];
+  features: string[];
+  mileage: string | null;
+  bootSpace: number | null;
+  rentalPolicy: string | null;
   description: string | null;
   isActive: boolean;
   createdAt: string;

@@ -354,3 +354,47 @@ For each future client task, add the goal, files/features changed, important dec
 - Changed customer, owner, and admin dashboard logout actions to clear the session and redirect to the homepage (`/`).
 - Suggested commit: `fix(auth): return to homepage after logout`
 
+### Task 38 — Car details gallery and database-backed information (2026-12-24)
+
+- Redesigned the car detail view with a responsive cover-first image gallery, thumbnails and previous/next controls, type and spec cards, conditional About/Features/Rental Policy tabs, and key highlights. Reviews and ratings are omitted. The car name appears once; the existing `BookingForm` component and props remain unchanged and are placed in a bottom booking section.
+- Added `images`, `features`, `mileage`, `bootSpace`, and `rentalPolicy` to the Car schema, API validation/selection, and owner create/edit form.
+- Added an additive Postgres migration and applied it with `prisma migrate deploy`. Updated six seeded demo cars with gallery/detail data. The seed upsert updates only these new fields on existing demo cars; it does not reset the database or replace their existing fields or owner.
+- Verification: client TypeScript and lint pass with three existing remote-image warnings; server TypeScript passes. Migration deployment and demo seed completed successfully.
+- Suggested commit: `feat(cars): add data-backed car detail gallery`
+
+### Task 39 — Booking form redesign and requested handoff details (2026-12-24)
+
+- Verified that the existing booking flow already prevents past and booked-date ranges, calculates inclusive days and estimated total, sends a booking request, and implements a 15-minute server-side pending hold with expiry cleanup. Kept these rules and the original booking endpoint.
+- Redesigned the form with a database-backed car photo/name/spec/rate summary, pickup and return dates and times, unavailable dates, a summary of dates/times/location/duration/estimated total, and a Confirm Booking button.
+- Added pickup/return times to booking validation, creation and read APIs and booking views. Added a static Google map and pickup/drop-off display using only the car listing `location`; no other location can be selected.
+- Added nullable booking time columns using an additive migration and applied it. Existing booking date availability remains full-day based; the times are saved as handoff preferences.
+- No extras such as insurance, driver, requests, reviews, or security/fee badges were added.
+- Verification: client and server TypeScript pass; client lint passes with three existing remote-image warnings; additive booking-time migration applied successfully.
+- Suggested commit: `feat(bookings): redesign car booking form`
+
+### Task 40 — Car listing filters and select styling (2026-12-24)
+
+- Verified filter submission preserves values in the URL and sends search, vehicle type, transmission, fuel, location, price bounds, sort field/order, and page to the server. Server query validation and Prisma filters implement each field; pagination links preserve active filters.
+- Restyled all five native select controls with a consistent custom chevron, right-side spacing, hover and focus states. Native selection and URL behavior remain unchanged.
+- Suggested commit: `style(cars): refine listing filter selects`
+
+### Task 41 — Cars page hero typography and background (2026-12-24)
+
+- Replaced the `/cars` hero solid background with `public/car-page.jpeg` and a dark image overlay for text contrast.
+- Increased the hero eyebrow, heading, and supporting copy sizes and weights while preserving their text.
+- Suggested commit: `style(cars): enhance listing hero typography and image`
+
+### Task 42 — Cars listing hero weight and card radii (2026-12-24)
+
+- Reduced the `/cars` hero eyebrow and title from bold to semibold.
+- Matched the left filter panel and loading skeleton card corners to the car card radius (`rounded-md`).
+- Suggested commit: `style(cars): soften hero weight and align card radii`
+
+
+### Task 43 â€” Editable pickup and drop-off locations (2026-12-24)
+
+- Replaced the duplicate car-city location display in the booking form with required editable pickup and drop-off address fields. Both default to the listing city, while renters can name specific pickup and destination points.
+- Added a pickup map preview and a Google Maps directions link using the entered addresses. Booking summary and success state show the selected locations.
+- Added nullable booking location columns through an additive migration and deployed it without resetting the database. Booking creation validates and saves the addresses; existing records remain valid and show no address until edited through a new booking.
+- Customer, owner, and admin booking records display saved pickup/drop-off addresses. Existing booking date/time behavior remains.
+- Suggested commit: `feat(bookings): save pickup and drop-off addresses`

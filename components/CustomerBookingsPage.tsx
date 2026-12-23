@@ -12,6 +12,10 @@ type Booking = {
   id: string;
   startDate: string;
   endDate: string;
+  pickupTime?: string | null;
+  returnTime?: string | null;
+  pickupLocation?: string | null;
+  dropoffLocation?: string | null;
   totalPrice: number;
   status: BookingStatus;
   car: { id: string; name: string; brand: string; imageUrl: string | null; location: string };
@@ -173,7 +177,8 @@ export default function CustomerBookingsPage() {
                 <div className="relative h-40 w-full shrink-0 overflow-hidden rounded-xl bg-background sm:h-32 sm:w-48">{booking.car.imageUrl ? <img src={booking.car.imageUrl} alt={`${booking.car.brand} ${booking.car.name}`} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-sm text-muted">Car photo unavailable</div>}</div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wider text-muted">{booking.car.brand} · {booking.car.location}</p><h3 className="mt-1 text-lg font-semibold text-foreground">{booking.car.name}</h3></div><p className="text-lg font-bold text-foreground">{money(booking.totalPrice)} <span className="text-xs font-medium text-muted">total</span></p></div>
-                  <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600"><p><span className="font-medium text-foreground">Pickup</span> {dateLabel(booking.startDate)}</p><p><span className="font-medium text-foreground">Return</span> {dateLabel(booking.endDate)}</p></div>
+                  <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600"><p><span className="font-medium text-foreground">Pickup</span> {dateLabel(booking.startDate)}{booking.pickupTime ? ` · ${booking.pickupTime}` : ""}</p><p><span className="font-medium text-foreground">Return</span> {dateLabel(booking.endDate)}{booking.returnTime ? ` · ${booking.returnTime}` : ""}</p></div>
+                  {(booking.pickupLocation || booking.dropoffLocation) && <p className="mt-2 text-xs text-muted">Pickup: {booking.pickupLocation || "—"} · Drop-off: {booking.dropoffLocation || "—"}</p>}
                   <div className="mt-3 flex flex-wrap gap-2"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass}`}>{booking.status.replaceAll("_", " ")}</span><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${paymentClass}`}>Payment: {paymentStatus.replaceAll("_", " ")}</span></div>
                 </div>
               </div>

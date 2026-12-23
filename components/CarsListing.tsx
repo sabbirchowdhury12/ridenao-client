@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, ReactNode, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { api, ApiEnvelope, getApiError } from "@/lib/api";
 import { CarListResult, CarsQuery } from "@/types/car";
@@ -19,6 +19,32 @@ function updatePageQuery(current: URLSearchParams, page: number) {
   const next = new URLSearchParams(current.toString());
   next.set("page", String(page));
   return `/cars?${next.toString()}`;
+}
+
+function FilterSelect({
+  label,
+  name,
+  defaultValue,
+  children,
+}: {
+  label: string;
+  name: string;
+  defaultValue: string;
+  children: ReactNode;
+}) {
+  return (
+    <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
+      {label}
+      <span className="relative">
+        <select name={name} defaultValue={defaultValue} className="h-10 w-full appearance-none rounded-lg border border-border bg-white px-3 pr-9 text-sm font-normal text-foreground outline-none transition hover:border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/15">
+          {children}
+        </select>
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted">
+          <path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+    </label>
+  );
 }
 
 export default function CarsListing() {
@@ -93,16 +119,16 @@ export default function CarsListing() {
 
   return (
     <main className="min-h-screen flex-1 bg-background">
-      <section className="bg-slate-950 px-4 py-12 text-white sm:px-6 sm:py-16 lg:px-8">
+      <section className="bg-cover bg-center px-4 py-16 text-white sm:px-6 sm:py-20 lg:px-8" style={{ backgroundImage: 'linear-gradient(90deg, rgba(2, 6, 23, 0.88), rgba(2, 6, 23, 0.48)), url("/car-page.jpeg")' }}>
         <div className="mx-auto max-w-7xl">
-          <p className="text-sm font-semibold text-amber-300">Find a ride for your next trip</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Browse available cars</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">Search trusted listings and narrow the results to fit your plans and budget.</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-amber-300 sm:text-base">Find a ride for your next trip</p>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">Browse available cars</h1>
+          <p className="mt-4 max-w-2xl text-base font-medium leading-7 text-slate-100 sm:text-lg">Search trusted listings and narrow the results to fit your plans and budget.</p>
         </div>
       </section>
 
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[260px_1fr] lg:px-8 lg:py-10">
-        <aside className="h-fit rounded-2xl border border-border bg-surface p-5 shadow-sm">
+        <aside className="h-fit rounded-md border border-border bg-surface p-5 shadow-sm">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="text-lg font-semibold text-foreground">Filters</h2>
             <button type="button" onClick={() => router.push("/cars")} className="text-xs font-semibold text-primary hover:text-primary-hover">Clear all</button>
@@ -116,40 +142,25 @@ export default function CarsListing() {
               Location
               <input name="location" defaultValue={currentParams.get("location") ?? ""} placeholder="e.g. Dhaka" className="h-10 rounded-lg border border-border bg-white px-3 text-sm font-normal outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
             </label>
-            <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
-              Vehicle type
-              <select name="type" defaultValue={currentParams.get("type") ?? ""} className="h-10 rounded-lg border border-border bg-white px-3 text-sm font-normal outline-none focus:border-primary focus:ring-2 focus:ring-primary/15">
-                <option value="">All types</option><option value="SEDAN">Sedan</option><option value="SUV">SUV</option><option value="MICROBUS">Microbus</option>
-              </select>
-            </label>
-            <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
-              Transmission
-              <select name="transmission" defaultValue={currentParams.get("transmission") ?? ""} className="h-10 rounded-lg border border-border bg-white px-3 text-sm font-normal outline-none focus:border-primary focus:ring-2 focus:ring-primary/15">
-                <option value="">Any</option><option value="AUTOMATIC">Automatic</option><option value="MANUAL">Manual</option>
-              </select>
-            </label>
-            <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
-              Fuel type
-              <select name="fuelType" defaultValue={currentParams.get("fuelType") ?? ""} className="h-10 rounded-lg border border-border bg-white px-3 text-sm font-normal outline-none focus:border-primary focus:ring-2 focus:ring-primary/15">
-                <option value="">Any fuel</option><option value="PETROL">Petrol</option><option value="OCTANE">Octane</option><option value="CNG">CNG</option><option value="HYBRID">Hybrid</option><option value="DIESEL">Diesel</option>
-              </select>
-            </label>
+            <FilterSelect label="Vehicle type" name="type" defaultValue={currentParams.get("type") ?? ""}>
+              <option value="">All types</option><option value="SEDAN">Sedan</option><option value="SUV">SUV</option><option value="MICROBUS">Microbus</option>
+            </FilterSelect>
+            <FilterSelect label="Transmission" name="transmission" defaultValue={currentParams.get("transmission") ?? ""}>
+              <option value="">Any</option><option value="AUTOMATIC">Automatic</option><option value="MANUAL">Manual</option>
+            </FilterSelect>
+            <FilterSelect label="Fuel type" name="fuelType" defaultValue={currentParams.get("fuelType") ?? ""}>
+              <option value="">Any fuel</option><option value="PETROL">Petrol</option><option value="OCTANE">Octane</option><option value="CNG">CNG</option><option value="HYBRID">Hybrid</option><option value="DIESEL">Diesel</option>
+            </FilterSelect>
             <div className="grid grid-cols-2 gap-3">
               <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">Min price<input name="minPrice" type="number" min="0" defaultValue={currentParams.get("minPrice") ?? ""} placeholder="৳0" className="h-10 w-full rounded-lg border border-border bg-white px-3 text-sm font-normal outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" /></label>
               <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">Max price<input name="maxPrice" type="number" min="0" defaultValue={currentParams.get("maxPrice") ?? ""} placeholder="No max" className="h-10 w-full rounded-lg border border-border bg-white px-3 text-sm font-normal outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" /></label>
             </div>
-            <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
-              Sort by
-              <select name="sortBy" defaultValue={currentParams.get("sortBy") ?? "createdAt"} className="h-10 rounded-lg border border-border bg-white px-3 text-sm font-normal outline-none focus:border-primary focus:ring-2 focus:ring-primary/15">
-                <option value="createdAt">Newest</option><option value="pricePerDay">Daily price</option><option value="modelYear">Model year</option><option value="name">Name</option>
-              </select>
-            </label>
-            <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
-              Order
-              <select name="sortOrder" defaultValue={currentParams.get("sortOrder") ?? "desc"} className="h-10 rounded-lg border border-border bg-white px-3 text-sm font-normal outline-none focus:border-primary focus:ring-2 focus:ring-primary/15">
-                <option value="desc">Descending</option><option value="asc">Ascending</option>
-              </select>
-            </label>
+            <FilterSelect label="Sort by" name="sortBy" defaultValue={currentParams.get("sortBy") ?? "createdAt"}>
+              <option value="createdAt">Newest</option><option value="pricePerDay">Daily price</option><option value="modelYear">Model year</option><option value="name">Name</option>
+            </FilterSelect>
+            <FilterSelect label="Order" name="sortOrder" defaultValue={currentParams.get("sortOrder") ?? "desc"}>
+              <option value="desc">Descending</option><option value="asc">Ascending</option>
+            </FilterSelect>
             <button type="submit" className="h-11 w-full rounded-xl bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover">Apply filters</button>
           </form>
         </aside>
@@ -164,7 +175,7 @@ export default function CarsListing() {
 
           {isLoading ? (
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {[0, 1, 2, 3, 4, 5].map((item) => <div key={item} className="overflow-hidden rounded-2xl border border-border bg-surface"><div className="h-48 animate-pulse bg-slate-200" /><div className="space-y-3 p-4"><div className="h-4 w-2/3 animate-pulse rounded bg-slate-200" /><div className="h-4 w-1/2 animate-pulse rounded bg-slate-100" /></div></div>)}
+              {[0, 1, 2, 3, 4, 5].map((item) => <div key={item} className="overflow-hidden rounded-md border border-border bg-surface"><div className="h-48 animate-pulse bg-slate-200" /><div className="space-y-3 p-4"><div className="h-4 w-2/3 animate-pulse rounded bg-slate-200" /><div className="h-4 w-1/2 animate-pulse rounded bg-slate-100" /></div></div>)}
             </div>
           ) : errorMessage ? (
             <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-800" role="alert">{errorMessage}</div>

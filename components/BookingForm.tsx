@@ -3,20 +3,25 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
+import { CalendarDays, Camera, CarFront, Check, Clock3, Fuel, MapPin, Settings2, Users } from "lucide-react";
 import { api, ApiEnvelope, getApiError, TOKEN_KEY } from "@/lib/api";
+import { Car } from "@/types/car";
 
 type BookingResult = {
   id: string;
   carId: string;
   startDate: string;
   endDate: string;
+  pickupTime: string | null;
+  returnTime: string | null;
+  pickupLocation: string | null;
+  dropoffLocation: string | null;
   totalPrice: number | string;
   status: string;
 };
 
 type BookingFormProps = {
-  carId: string;
-  pricePerDay: number | string;
+  car: Car;
   bookedDates: string[];
   onDatesConflict: () => void;
 };
@@ -139,15 +144,28 @@ function DatePicker({
   );
 }
 
-export default function BookingForm({ carId, pricePerDay, bookedDates, onDatesConflict }: BookingFormProps) {
+export default function BookingForm({ car, bookedDates, onDatesConflict }: BookingFormProps) {
   const router = useRouter();
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [pickupTime, setPickupTime] = useState("10:00");
+  const [returnTime, setReturnTime] = useState("10:00");
+  const [pickupLocation, setPickupLocation] = useState(car.location);
+  const [dropoffLocation, setDropoffLocation] = useState(car.location);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [booking, setBooking] = useState<BookingResult | null>(null);
   const bookedDateSet = new Set(bookedDates);
   const dayCount = startDate && endDate ? dayDifference(startDate, endDate) + 1 : 0;
-  const estimatedTotal = dayCount > 0 ? Number(pricePerDay) * dayCount : 0;
+  const estimatedTotal = dayCount > 0 ? Number(car.pricePerDay) * dayCount : 0;
+  const mapUrl = `https://maps.google.com/maps?q=${encodeURIComponent(pickupLocation || car.location)}&output=embed`;
+  const directionsUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(pickupLocation)}&destination=${encodeURIComponent(dropoffLocation)}`;
+  const fieldClass = "h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/15";
+  const specs = [
+    { icon: CarFront, label: car.type },
+    { icon: Settings2, label: car.transmission.toLowerCase() },
+    { icon: Fuel, label: car.fuelType.toLowerCase() },
+    { icon: Users, label: `${car.seats} seats` },
+  ];
 
   function handleStartDateChange(value: string) {
     setStartDate(value);
@@ -166,6 +184,14 @@ export default function BookingForm({ carId, pricePerDay, bookedDates, onDatesCo
       toast.error("Choose a valid trip of 30 days or fewer.");
       return;
     }
+    if (startDate === endDate && returnTime <= pickupTime) {
+      toast.error("Return time must be after pickup time for a same-day booking.");
+      return;
+    }
+    if (pickupLocation.trim().length < 3 || dropoffLocation.trim().length < 3) {
+      toast.error("Enter both pickup and drop-off locations.");
+      return;
+    }
     if ([...bookedDateSet].some((date) => date >= startDate && date <= endDate)) {
       toast.error("Your selected range includes an unavailable date.");
       return;
@@ -173,7 +199,7 @@ export default function BookingForm({ carId, pricePerDay, bookedDates, onDatesCo
 
     const token = window.localStorage.getItem(TOKEN_KEY);
     if (!token) {
-      router.push(`/login?returnTo=${encodeURIComponent(`/cars/${carId}`)}`);
+      router.push(`/login?returnTo=${encodeURIComponent(`/cars/${car.id}`)}`);
       return;
     }
 
@@ -181,7 +207,7 @@ export default function BookingForm({ carId, pricePerDay, bookedDates, onDatesCo
     try {
       const { data } = await api.post<ApiEnvelope<BookingResult>>(
         "/api/bookings",
-        { carId, startDate, endDate },
+        { carId: car.id, startDate, endDate, pickupTime, returnTime, pickupLocation: pickupLocation.trim(), dropoffLocation: dropoffLocation.trim() },
         { headers: { Authorization: `Bearer ${token}` } },
       );
       setBooking(data.data);
@@ -205,31 +231,91 @@ export default function BookingForm({ carId, pricePerDay, bookedDates, onDatesCo
 
   if (booking) {
     return (
-      <section className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5" aria-live="polite">
+      <section className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-5" aria-live="polite">
         <p className="text-sm font-semibold text-emerald-900">Booking request created</p>
-        <p className="mt-1 text-xs text-emerald-800">Status: {booking.status} · {formatDate(booking.startDate)} – {formatDate(booking.endDate)}</p>
+        <p className="mt-1 text-xs text-emerald-800">{formatDate(booking.startDate)} at {booking.pickupTime ?? pickupTime} – {formatDate(booking.endDate)} at {booking.returnTime ?? returnTime}</p>
+        <p className="mt-1 text-xs text-emerald-800">Pickup: {booking.pickupLocation ?? pickupLocation} · Drop-off: {booking.dropoffLocation ?? dropoffLocation}</p>
+        <p className="mt-1 text-xs text-emerald-800">Status: {booking.status} · Total: ৳{Number(booking.totalPrice).toLocaleString("en-BD")}</p>
         <p className="mt-1 text-xs text-emerald-800">Booking ID: {booking.id}</p>
       </section>
     );
   }
 
   return (
-    <form onSubmit={submitBooking} className="mt-5 space-y-4">
-      <div className="grid grid-cols-2 gap-3">
-        <DatePicker label="Pickup date" value={startDate} onChange={handleStartDateChange} bookedDates={bookedDateSet} startDate={startDate} />
-        <DatePicker label="Return date" value={endDate} onChange={setEndDate} bookedDates={bookedDateSet} startDate={startDate} isEndDate />
+    <form onSubmit={submitBooking} className="mt-5">
+      <div className="mb-5 flex flex-col gap-4 rounded-xl border border-border bg-white p-3 sm:flex-row sm:items-center">
+        <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-lg bg-slate-100 sm:h-24 sm:w-36">
+          {car.imageUrl ? <div role="img" aria-label={`${car.name} photo`} className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${car.imageUrl}")` }} /> : <div className="flex h-full items-center justify-center text-xs text-muted"><CarFront aria-hidden="true" className="size-7" /></div>}
+          {car.imageUrl && <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded bg-slate-950/70 px-2 py-1 text-[10px] font-medium text-white"><Camera aria-hidden="true" className="size-3" /> Car photo</span>}
+        </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-base font-semibold text-foreground">{car.name}</h3>
+          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-muted">
+            {specs.map(({ icon: Icon, label }) => <span key={label} className="inline-flex items-center gap-1"><Icon aria-hidden="true" className="size-3.5" />{label}</span>)}
+          </div>
+          <p className="mt-2 inline-flex items-center gap-1 text-xs text-muted"><MapPin aria-hidden="true" className="size-3.5" />{car.location}</p>
+        </div>
+        <div className="shrink-0 border-t border-border pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+          <p className="text-xl font-bold text-primary">৳{Number(car.pricePerDay).toLocaleString("en-BD")}</p>
+          <p className="text-xs text-muted">per day</p>
+        </div>
       </div>
 
-      <div className="rounded-xl bg-background p-3.5">
-        <div className="flex justify-between text-xs text-muted"><span>Rental duration</span><span className="font-semibold text-foreground">{dayCount > 0 ? `${dayCount} day${dayCount === 1 ? "" : "s"}` : "Select dates"}</span></div>
-        <div className="mt-2 flex justify-between text-sm"><span className="font-medium text-foreground">Estimated total</span><span className="font-bold text-primary">৳{estimatedTotal.toLocaleString("en-BD")}</span></div>
-        <p className="mt-1 text-[11px] text-muted">The backend calculates and confirms the final price.</p>
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(260px,0.75fr)]">
+        <div className="space-y-5">
+          <section aria-labelledby="booking-dates-title">
+            <h3 id="booking-dates-title" className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground"><CalendarDays aria-hidden="true" className="size-4 text-primary" />Date &amp; time selection</h3>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <DatePicker label="Pickup date" value={startDate} onChange={handleStartDateChange} bookedDates={bookedDateSet} startDate={startDate} />
+              <DatePicker label="Return date" value={endDate} onChange={setEndDate} bookedDates={bookedDateSet} startDate={startDate} isEndDate />
+              <label className="grid gap-1.5 text-xs font-semibold text-foreground">Pickup time<input type="time" required value={pickupTime} onChange={(event) => setPickupTime(event.target.value)} className={fieldClass} /></label>
+              <label className="grid gap-1.5 text-xs font-semibold text-foreground">Return time<input type="time" required value={returnTime} onChange={(event) => setReturnTime(event.target.value)} className={fieldClass} /></label>
+            </div>
+            <p className="mt-2 text-[11px] text-muted">Bookings reserve the selected dates. Times are your pickup and return preferences.</p>
+          </section>
+
+          <section aria-labelledby="booking-location-title">
+            <h3 id="booking-location-title" className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground"><MapPin aria-hidden="true" className="size-4 text-primary" />Pickup &amp; drop-off location</h3>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="grid gap-1.5 text-xs font-semibold text-foreground">Pickup address<input required minLength={3} maxLength={200} value={pickupLocation} onChange={(event) => setPickupLocation(event.target.value)} className={fieldClass} placeholder={`Pickup point in ${car.location}`} /><span className="font-normal text-muted">Car listed in {car.location}</span></label>
+              <label className="grid gap-1.5 text-xs font-semibold text-foreground">Drop-off address<input required minLength={3} maxLength={200} value={dropoffLocation} onChange={(event) => setDropoffLocation(event.target.value)} className={fieldClass} placeholder="Enter return location" /></label>
+            </div>
+            <div className="mt-3 overflow-hidden rounded-lg border border-border bg-slate-100">
+              <div className="h-40 sm:h-44"><iframe title={`Google Map showing pickup near ${pickupLocation || car.location}`} src={mapUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-full w-full border-0" /></div>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-white px-3 py-2 text-xs"><span className="text-muted">Map preview for pickup location</span><a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:text-primary-hover">View pickup and drop-off directions</a></div>
+            </div>
+          </section>
+
+          {bookedDates.length > 0 && (
+            <section aria-label="Unavailable dates" className="rounded-lg border border-amber-100 bg-amber-50/70 p-3">
+              <h3 className="text-xs font-semibold text-amber-900">Unavailable dates</h3>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {bookedDates.slice(0, 6).map((date) => <span key={date} className="rounded-md bg-white px-2 py-1 text-[11px] font-medium text-amber-900">{formatDate(date)}</span>)}
+                {bookedDates.length > 6 && <span className="px-1 py-1 text-[11px] text-amber-900">+{bookedDates.length - 6} more</span>}
+              </div>
+            </section>
+          )}
+        </div>
+
+        <aside aria-labelledby="booking-summary-title" className="h-fit rounded-xl border border-border bg-slate-50 p-4">
+          <h3 id="booking-summary-title" className="flex items-center gap-2 text-sm font-semibold text-foreground"><CalendarDays aria-hidden="true" className="size-4 text-primary" />Booking summary</h3>
+          <dl className="mt-4 space-y-3 text-xs">
+            <div className="flex items-start justify-between gap-3"><dt className="text-muted">Pickup</dt><dd className="text-right font-medium text-foreground">{startDate ? `${formatDate(startDate)} · ${pickupTime}` : "Choose date and time"}</dd></div>
+            <div className="flex items-start justify-between gap-3"><dt className="text-muted">Return</dt><dd className="text-right font-medium text-foreground">{endDate ? `${formatDate(endDate)} · ${returnTime}` : "Choose date and time"}</dd></div>
+            <div className="flex items-start justify-between gap-3"><dt className="text-muted">Pickup location</dt><dd className="max-w-[65%] text-right font-medium text-foreground">{pickupLocation || "Enter pickup address"}</dd></div>
+            <div className="flex items-start justify-between gap-3"><dt className="text-muted">Drop-off location</dt><dd className="max-w-[65%] text-right font-medium text-foreground">{dropoffLocation || "Enter drop-off address"}</dd></div>
+            <div className="flex items-start justify-between gap-3 border-t border-border pt-3"><dt className="text-muted">Rental duration</dt><dd className="font-semibold text-foreground">{dayCount > 0 ? `${dayCount} day${dayCount === 1 ? "" : "s"}` : "—"}</dd></div>
+            <div className="flex items-start justify-between gap-3"><dt className="text-muted">Daily rate</dt><dd className="font-medium text-foreground">৳{Number(car.pricePerDay).toLocaleString("en-BD")}</dd></div>
+            <div className="flex items-start justify-between gap-3 border-t border-border pt-3 text-sm"><dt className="font-semibold text-foreground">Estimated total</dt><dd className="font-bold text-primary">৳{estimatedTotal.toLocaleString("en-BD")}</dd></div>
+          </dl>
+          <p className="mt-3 text-[11px] leading-5 text-muted">The server confirms the final price when you submit.</p>
+        </aside>
       </div>
 
-      <button type="submit" disabled={isSubmitting || !startDate || !endDate} className="flex min-h-12 w-full items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
-        {isSubmitting ? "Creating booking…" : "Request booking"}
+      <button type="submit" disabled={isSubmitting || !startDate || !endDate} className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
+        {isSubmitting ? "Creating booking…" : <><Check aria-hidden="true" className="size-4" />Confirm Booking</>}
       </button>
-      <p className="text-center text-[11px] leading-5 text-muted">Your selected dates are held for 15 minutes while payment is pending.</p>
+      <p className="mt-2 text-center text-[11px] leading-5 text-muted"><Clock3 aria-hidden="true" className="mr-1 inline size-3.5 align-[-2px]" />When the request is created, the server holds these dates for 15 minutes while payment is pending.</p>
     </form>
   );
 }
