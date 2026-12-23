@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google";
+import toast from "react-hot-toast";
 import { api, ApiEnvelope, AuthUser, dashboardPath, getApiError, UserRole } from "@/lib/api";
 import { useAuth } from "@/components/AuthProvider";
 
@@ -57,12 +58,12 @@ export default function AuthCard({ mode }: AuthCardProps) {
   const isRegister = mode === "register";
   const router = useRouter();
   const { setAuthenticatedUser } = useAuth();
-  const [formMessage, setFormMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
-  function finishLogin(token: string, user: AuthUser) {
+  function finishLogin(token: string, user: AuthUser, successMessage: string) {
     setAuthenticatedUser(token, user);
+    toast.success(successMessage);
     const requestedPath = new URLSearchParams(window.location.search).get("returnTo");
     const destination = requestedPath?.startsWith("/") && !requestedPath.startsWith("//")
       ? requestedPath
@@ -72,7 +73,6 @@ export default function AuthCard({ mode }: AuthCardProps) {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setFormMessage("");
     setIsSubmitting(true);
     const values = new FormData(event.currentTarget);
     const credentials = {
@@ -93,9 +93,13 @@ export default function AuthCard({ mode }: AuthCardProps) {
         "/api/auth/login",
         credentials,
       );
-      finishLogin(data.data.token, data.data.user);
+      finishLogin(
+        data.data.token,
+        data.data.user,
+        isRegister ? "Account created successfully" : "Welcome back!",
+      );
     } catch (error) {
-      setFormMessage(getApiError(error, "Unable to authenticate. Please try again."));
+      toast.error(getApiError(error, "Unable to authenticate. Please try again."));
     } finally {
       setIsSubmitting(false);
     }
@@ -103,20 +107,19 @@ export default function AuthCard({ mode }: AuthCardProps) {
 
   async function handleGoogleSuccess(idToken?: string) {
     if (!idToken) {
-      setFormMessage("Google did not return an ID token. Please try again.");
+      toast.error("Google did not return an ID token. Please try again.");
       return;
     }
 
     setIsSubmitting(true);
-    setFormMessage("");
     try {
       const { data } = await api.post<ApiEnvelope<{ token: string; user: AuthUser }>>(
         "/api/auth/google",
         { idToken },
       );
-      finishLogin(data.data.token, data.data.user);
+      finishLogin(data.data.token, data.data.user, "Signed in with Google");
     } catch (error) {
-      setFormMessage(getApiError(error, "Google sign-in failed. Please try again."));
+      toast.error(getApiError(error, "Google sign-in failed. Please try again."));
     } finally {
       setIsSubmitting(false);
     }
@@ -148,7 +151,7 @@ export default function AuthCard({ mode }: AuthCardProps) {
           <GoogleOAuthProvider clientId={googleClientId}>
             <GoogleLogin
               onSuccess={({ credential }) => void handleGoogleSuccess(credential)}
-              onError={() => setFormMessage("Google sign-in failed. Please try again.")}
+              onError={() => toast.error("Google sign-in failed. Please try again.")}
               width="100%"
               text="continue_with"
               shape="rectangular"
@@ -218,12 +221,6 @@ export default function AuthCard({ mode }: AuthCardProps) {
             {isSubmitting ? "Please wait…" : isRegister ? "Create account" : "Log in"}
           </button>
         </form>
-
-        {formMessage && (
-          <p role="status" className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-center text-xs font-medium text-amber-800">
-            {formMessage}
-          </p>
-        )}
 
         <p className="mt-6 text-center text-sm text-muted">
           {isRegister ? "Already have an account?" : "New to RideNao?"}{" "}

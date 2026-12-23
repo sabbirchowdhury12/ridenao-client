@@ -164,4 +164,11 @@ types/                       # Shared API and domain types
 - Verification: `npm run lint`, `npx tsc --noEmit`, and `npm run build` pass. The first build exposed a missing auth-provider boundary around the shared navbar; the root layout now places the navbar and routed pages inside the provider.
 - Suggested commit: `feat(client): integrate auth and role dashboards with API`
 
+### Task 12 — Toast feedback and dashboard chrome (2026-12-23)
+
+- Added `react-hot-toast` and a shared top-right toaster in `components/SiteChrome.tsx`; login, registration, and Google authentication now use success/error toasts for API outcomes.
+- The site chrome checks the current App Router path and omits both `TopBar` and `Navbar` on `/dashboard` and nested dashboard routes. The toaster remains available on dashboard routes for future dashboard actions.
+- Verification: `npm run lint`, `npx tsc --noEmit`, `npm run build`, and `git diff --check` pass.
+- Suggested commit: `feat(client): add auth toasts and clean dashboard layout`
+
 For each future client task, add the goal, files/features changed, important decisions, and verification performed here. Provide a Conventional Commit message in the final update; do not create a Git commit unless explicitly asked.

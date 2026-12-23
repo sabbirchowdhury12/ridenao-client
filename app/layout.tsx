@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
-import Navbar from "@/components/Navbar";
-import TopBar from "@/components/TopBar";
+import SiteChrome from "@/components/SiteChrome";
 import { AuthProvider } from "@/components/AuthProvider";
 import "./globals.css";
 
@@ -24,9 +23,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${poppins.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <TopBar />
         <AuthProvider>
-          <Navbar />
+          <SiteChrome />
           {children}
         </AuthProvider>
       </body>
