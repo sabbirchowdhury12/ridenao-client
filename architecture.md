@@ -6,7 +6,7 @@
 - **Type:** Next.js frontend for the separate `ridenao-server` API
 - **Stack:** Next.js App Router, React, TypeScript, Tailwind CSS 4
 - **Roles:** `CUSTOMER`, `OWNER`, `ADMIN`
-- **Typography:** Figtree, loaded with `next/font/google`
+- **Typography:** Poppins, loaded with `next/font/google`
 - **Color direction:** Light slate surfaces and text with red primary actions and a gold accent, based on the sibling `car-rental` project.
 
 ## Current Structure
@@ -14,7 +14,7 @@
 ```text
 app/
   globals.css     # Global styles, theme tokens, and default font
-  layout.tsx      # Root layout, metadata, and Figtree font setup
+  layout.tsx      # Root layout, metadata, and Poppins font setup
   page.tsx        # Current page (Next.js starter; feature UI not built yet)
 public/           # Static assets
 ```
@@ -36,7 +36,7 @@ The client is currently a minimal Next.js starter. Feature routes, reusable comp
 | `muted` | `#64748b` | Secondary text |
 | `border` | `#e2e8f0` | Dividers and control borders |
 
-Figtree is registered as `--font-figtree` in the root layout and used for the sans font theme and body text. Before changing framework code, follow `AGENTS.md` and check the installed Next.js documentation under `node_modules/next/dist/docs/`.
+Poppins is registered as `--font-poppins` in the root layout and used for the sans font theme and body text. Before changing framework code, follow `AGENTS.md` and check the installed Next.js documentation under `node_modules/next/dist/docs/`.
 
 ## Backend Integration Contract
 
@@ -89,5 +89,52 @@ types/                       # Shared API and domain types
 
 - Configured Figtree using `next/font/google` in `app/layout.tsx` and made it the default sans/body font through `--font-figtree` in `app/globals.css`.
 - Suggested commit: `style(client): configure Figtree as the app font`
+
+### Task 3 — Responsive navbar (2026-12-23)
+
+- Added `components/Navbar.tsx` as a reusable root navigation component. It follows the sibling `car-rental` project’s sticky white header, red primary action, and responsive mobile menu while using RideNao theme tokens.
+- Added accessible navigation labels, menu expanded state, and menu closing on navigation. Used inline SVG marks so this component does not require an additional icon dependency.
+- Mounted the navbar in `app/layout.tsx`, making it part of the shared route shell, and replaced the starter page metadata with RideNao metadata.
+- Navigation targets currently include `/cars`, `/login`, `/register`, and the future home sections `/#how-it-works` and `/#about`.
+- Verification: reviewed component/layout diff; no build or lint run.
+- Suggested commit: `feat(client): add responsive shared navigation bar`
+
+### Task 4 — Shared Poppins font and car logo (2026-12-23)
+
+- Replaced Figtree with Poppins using the same configured weights and `next/font/google` setup as `car-rental`; Poppins is now the client-wide sans and body font.
+- Recreated the `car-rental` line-art vehicle mark, animated wheels, and road motif in the RideNao navbar, adapting the wordmark to `RIDENAO` and using the existing primary red token.
+- Added matching logo animation styles with reduced-motion support. No extra dependency was added.
+- Verification: reviewed the changed layout, CSS, navbar, and docs; no build or lint run.
+- Suggested commit: `style(client): match car-rental font and logo`
+
+### Task 5 — Dismissible top bar (2026-12-23)
+
+- Added `components/TopBar.tsx`, a responsive red announcement strip with a seamless marquee of short RideNao rental messages and a clearly labeled close button.
+- The close action hides the strip for the current page session; the component is mounted above the navbar in the shared root layout.
+- The ticker pauses on hover and stops when the visitor requests reduced motion.
+- Verification: reviewed component and layout changes; no build or lint run.
+- Suggested commit: `feat(client): add dismissible scrolling announcement bar`
+
+### Task 6 — Landing hero and search form (2026-12-23)
+
+- Replaced the default Next.js starter content in `app/page.tsx` with a dedicated `components/Hero.tsx` section, then refined its layout in task 7 to match the sibling `car-rental` hero composition.
+- The current hero uses a full-width dark photographic backdrop, centered headline and supporting copy, benefit badges, and a wide white search panel below them.
+- The frontend search fields are location, vehicle type, pickup date, and return date. The form uses a regular GET submission to `/cars`; vehicle options match the backend `CarType` enum (`SEDAN`, `SUV`, `MICROBUS`).
+- Verification: reviewed the component and page diff; no build or lint run.
+- Suggested commit: `feat(client): add responsive car search hero`
+
+### Task 7 — Match reference hero composition (2026-12-23)
+
+- Reworked `components/Hero.tsx` to follow the `car-rental` hero's centered, full-bleed dark composition, backdrop image, highlight badge, large headline, benefit pills, and prominent search card.
+- Kept RideNao-specific copy, theme colors, accessible native form controls, and backend-compatible car types. The search still has no API wiring.
+- Verification: reviewed the component diff and ran `git diff --check`; no build or lint run.
+- Suggested commit: `style(client): align hero with car-rental design`
+
+### Task 8 — Hero entrance animation (2026-12-23)
+
+- Added staggered fade-up entrance animations to the hero badge, heading, supporting copy, benefit badges, and search panel, matching the first-load feel of `car-rental`.
+- The animation is CSS-only and plays on page load/reload; reduced-motion preferences disable it.
+- Verification: reviewed CSS and class changes; no build or lint run.
+- Suggested commit: `style(client): animate hero content on load`
 
 For each future client task, add the goal, files/features changed, important decisions, and verification performed here. Provide a Conventional Commit message in the final update; do not create a Git commit unless explicitly asked.
