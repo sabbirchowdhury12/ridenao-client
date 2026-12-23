@@ -243,3 +243,12 @@ For each future client task, add the goal, files/features changed, important dec
 - Moved the inventory page from `/cars/mine` to `/dashboard/owner/cars`, updated owner dashboard and booking sidebar links, and changed the guest return target to the new URL.
 - Verification: confirmed page links and the login return target use `/dashboard/owner/cars`; `npm run lint`, `npx tsc --noEmit`, and `git diff --check` pass. ESLint reports the existing remote-image `<img>` optimization warnings.
 - Suggested commit: `refactor(client): move owner cars under dashboard`
+
+### Task 22 — Admin dashboard, users, and bookings (2026-12-23)
+
+- Connected the admin dashboard navigation to user management and all bookings. The dashboard’s existing `GET /api/admin/stats` supplies user, car, booking, and revenue cards.
+- Added `/dashboard/admin/users` on the existing ADMIN-only user APIs. It has search, role and access filters, server pagination and user counts, with confirmed role changes and block/unblock actions. The current admin is protected from self role/block actions by both client state and server checks.
+- Added `/dashboard/admin/bookings` with status/search filters, server pagination, booking/payment/customer/car details, status totals, loading, empty, and error states.
+- Added ADMIN-only `GET /api/bookings/admin/all` with status, customer/car text search, pagination, and overall booking status counts. It exposes no mutation actions.
+- Verification: client and server TypeScript checks pass, client lint passes with the existing remote-image warnings, and server `git diff --check` passes. No database-backed endpoint integration check was run.
+- Suggested commit: `feat(admin): add user and booking management`

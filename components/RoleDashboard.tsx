@@ -41,7 +41,7 @@ const dashboardContent: Record<DashboardRole, {
     label: "Admin",
     heading: "Platform overview.",
     description: "Review users, payments, and the health of the RideNao marketplace.",
-    menu: ["Overview", "Users", "Payments"],
+    menu: ["Overview", "Users", "All bookings"],
     statsEndpoint: "/api/admin/stats",
     action: { label: "Manage users", href: "/dashboard/admin/users" },
   },
@@ -49,7 +49,7 @@ const dashboardContent: Record<DashboardRole, {
 
 function DashboardIcon({ name }: { name: string }) {
   const common = "size-5";
-  if (name === "My bookings" || name === "Booking requests") {
+  if (name === "My bookings" || name === "Booking requests" || name === "All bookings") {
     return <svg aria-hidden="true" viewBox="0 0 24 24" className={common} fill="none"><rect x="4" y="5" width="16" height="16" rx="2" stroke="currentColor" strokeWidth="1.6" /><path d="M8 3v4m8-4v4M4 10h16m-11 4h6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>;
   }
   if (name === "My cars" || name === "Find a car") {
@@ -150,6 +150,12 @@ export default function RoleDashboard({ role }: { role: DashboardRole }) {
                   ? "/dashboard/owner/bookings"
                 : role === "owner" && item === "My cars"
                   ? "/dashboard/owner/cars"
+                : role === "admin" && item === "Users"
+                  ? "/dashboard/admin/users"
+                : role === "admin" && item === "All bookings"
+                  ? "/dashboard/admin/bookings"
+                : role === "admin" && item === "Overview"
+                  ? "/dashboard/admin"
                 : role === "customer"
                   ? "/dashboard/customer"
                   : undefined;
