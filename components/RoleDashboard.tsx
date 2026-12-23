@@ -34,7 +34,7 @@ const dashboardContent: Record<DashboardRole, {
     description: "Keep your listings organized and review customer booking requests.",
     menu: ["Overview", "My cars", "Booking requests"],
     statsEndpoint: "/api/dashboard/owner",
-    action: { label: "Manage my cars", href: "/cars/mine" },
+    action: { label: "Manage my cars", href: "/dashboard/owner/cars" },
   },
   admin: {
     apiRole: "ADMIN",
@@ -148,6 +148,8 @@ export default function RoleDashboard({ role }: { role: DashboardRole }) {
                 ? "/cars"
                 : role === "owner" && item === "Booking requests"
                   ? "/dashboard/owner/bookings"
+                : role === "owner" && item === "My cars"
+                  ? "/dashboard/owner/cars"
                 : role === "customer"
                   ? "/dashboard/customer"
                   : undefined;

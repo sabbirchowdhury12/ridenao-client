@@ -228,3 +228,18 @@ For each future client task, add the goal, files/features changed, important dec
 - Added `POST /api/bookings/:id/reject`, restricted to the owning car owner and a `PAID` booking with a successful payment. It records existing `CANCELLED` status with a rejection reason (the schema has no `REJECTED` enum), sets refund amount/status to pending, frees booked dates, and adds status history.
 - Verification: client lint and TypeScript check pass (lint reports the known remote `<img>` optimization warnings); server TypeScript check and `git diff --check` pass. No database-backed endpoint integration check was run.
 - Suggested commit: `feat(bookings): add owner booking management`
+
+### Task 20 — Owner car inventory (2026-12-23)
+
+- Completed the owner-only inventory workspace with auth redirects, totals for active/removed listings, search across car/brand/registration/location, and active/removed filters. Its route is now `/dashboard/owner/cars`.
+- Added create and edit forms for the fields accepted by the existing car validation schema. Mutations use `POST /api/cars` and `PATCH /api/cars/:id`; server ownership remains authoritative.
+- Added an in-page remove confirmation using `DELETE /api/cars/:id`. This uses the backend soft-deactivation behavior, so removed cars disappear from public listings while booking history remains. The page includes loading, retryable error, and empty states with toast feedback for mutations.
+- Linked the owner dashboard’s “My cars” item and owner booking navigation to `/dashboard/owner/cars`.
+- Verification: `npm run lint`, `npx tsc --noEmit`, and `git diff --check` pass. ESLint reports the remote-image `<img>` optimization warning.
+- Suggested commit: `feat(client): complete owner car inventory page`
+
+### Task 21 — Place owner inventory under dashboard (2026-12-23)
+
+- Moved the inventory page from `/cars/mine` to `/dashboard/owner/cars`, updated owner dashboard and booking sidebar links, and changed the guest return target to the new URL.
+- Verification: confirmed page links and the login return target use `/dashboard/owner/cars`; `npm run lint`, `npx tsc --noEmit`, and `git diff --check` pass. ESLint reports the existing remote-image `<img>` optimization warnings.
+- Suggested commit: `refactor(client): move owner cars under dashboard`
