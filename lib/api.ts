@@ -2,6 +2,7 @@ import axios from "axios";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000").replace(/\/$/, "");
 export const TOKEN_KEY = "ridenao_access_token";
+export const USER_KEY = "ridenao_user";
 
 export const api = axios.create({
   baseURL: API_URL,

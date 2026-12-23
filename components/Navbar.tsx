@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { dashboardPath } from "@/lib/api";
 
@@ -59,10 +58,18 @@ function BrandLogo() {
   );
 }
 
+const noopSubscribe = () => () => {};
+
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const router = useRouter();
-  const { user, isLoading, logout } = useAuth();
+  const { user, isLoading } = useAuth();
+  const isMounted = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+
+  const showAuth = isMounted && !isLoading;
 
   function closeMenu() {
     setIsMenuOpen(false);
@@ -85,7 +92,7 @@ export default function Navbar() {
             <Link
               key={link.label}
               href={link.href}
-              className="text-sm font-medium text-foreground transition-colors hover:text-primary focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+              className="text-[15px] font-medium text-foreground transition-colors hover:text-primary focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
             >
               {link.label}
             </Link>
@@ -93,21 +100,18 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          {!isLoading && user ? (
-            <>
-              <Link href={dashboardPath(user.role)} className="rounded-lg px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-background hover:text-primary">
+          <div
+            aria-hidden={!showAuth}
+            className={`flex min-w-[148px] justify-end transition-opacity duration-300 ease-out ${showAuth ? "opacity-100" : "pointer-events-none opacity-0"}`}
+          >
+            {isMounted && user ? (
+              <Link href={dashboardPath(user.role)} className="rounded-lg px-4 py-2.5 text-base font-medium text-foreground transition-colors hover:bg-background hover:text-primary">
                 My dashboard
               </Link>
-              <button type="button" onClick={() => { logout(); router.push("/"); }} className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover">
-                Log out
-              </button>
-            </>
-          ) : !isLoading ? (
-            <>
-              <Link href="/login" className="rounded-lg px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-background hover:text-primary">Log in</Link>
-              <Link href="/register" className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover">Get started</Link>
-            </>
-          ) : null}
+            ) : (
+              <Link href="/login" className="rounded-lg px-4 py-2.5 text-base font-medium text-foreground transition-colors hover:bg-background hover:text-primary">Get started</Link>
+            )}
+          </div>
         </div>
 
         <button
@@ -142,34 +146,33 @@ export default function Navbar() {
                 key={link.label}
                 href={link.href}
                 onClick={closeMenu}
-                className="rounded-lg px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-background hover:text-primary"
+                className="rounded-lg px-3 py-3 text-[15px] font-medium text-foreground transition-colors hover:bg-background hover:text-primary"
               >
                 {link.label}
               </Link>
             ))}
-            {!isLoading && user ? (
-              <div className="mt-2 flex gap-3 border-t border-border pt-4">
-                <Link href={dashboardPath(user.role)} onClick={closeMenu} className="flex-1 rounded-lg border border-border px-4 py-2.5 text-center text-sm font-semibold text-foreground transition-colors hover:bg-background">My dashboard</Link>
-                <button type="button" onClick={() => { closeMenu(); logout(); router.push("/"); }} className="flex-1 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover">Log out</button>
-              </div>
-            ) : !isLoading ? (
-              <div className="mt-2 flex gap-3 border-t border-border pt-4">
-              <Link
-                href="/login"
-                onClick={closeMenu}
-                className="flex-1 rounded-lg border border-border px-4 py-2.5 text-center text-sm font-semibold text-foreground transition-colors hover:bg-background"
-              >
-                Log in
-              </Link>
-              <Link
-                href="/register"
-                onClick={closeMenu}
-                className="flex-1 rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
-              >
-                Get started
-              </Link>
-              </div>
-            ) : null}
+            <div
+              aria-hidden={!showAuth}
+              className={`mt-2 flex gap-3 border-t border-border pt-4 transition-opacity duration-300 ease-out ${showAuth ? "opacity-100" : "pointer-events-none opacity-0"}`}
+            >
+              {isMounted && user ? (
+                <Link
+                  href={dashboardPath(user.role)}
+                  onClick={closeMenu}
+                  className="rounded-lg px-4 py-2.5 text-center text-base font-medium text-foreground transition-colors hover:bg-background hover:text-primary"
+                >
+                  My dashboard
+                </Link>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={closeMenu}
+                  className="rounded-lg px-4 py-2.5 text-center text-base font-medium text-foreground transition-colors hover:bg-background hover:text-primary"
+                >
+                  Get started
+                </Link>
+              )}
+            </div>
           </div>
         </nav>
       )}

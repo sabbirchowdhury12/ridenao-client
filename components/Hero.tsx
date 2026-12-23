@@ -1,9 +1,11 @@
 const vehicleTypes = ["Any vehicle", "Sedan", "SUV", "Microbus"];
 
-function Feature({ children }: { children: React.ReactNode }) {
+function Feature({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-slate-900/60 px-3.5 py-2 text-xs font-medium text-slate-200 backdrop-blur-md sm:text-sm">
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
+    <span className="inline-flex cursor-default items-center gap-2 rounded-lg border border-white/10 bg-slate-900/60 px-3.5 py-2 text-xs font-light text-slate-200 backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:scale-105 hover:border-white/25 hover:bg-slate-900/80 hover:text-white sm:text-sm">
+      <span aria-hidden="true" className="shrink-0">
+        {icon}
+      </span>
       {children}
     </span>
   );
@@ -14,38 +16,63 @@ export default function Hero() {
     <section className="relative flex min-h-[760px] flex-col justify-between overflow-hidden bg-slate-950 px-4 pb-12 pt-14 sm:px-6 sm:pb-16 sm:pt-20 lg:min-h-[820px] lg:px-8">
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-cover bg-center opacity-35"
-        style={{
-          backgroundImage:
-            "url('https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=2000&q=85')",
-        }}
+        className="absolute inset-0 bg-cover bg-center opacity-70"
+        style={{ backgroundImage: "url('/hero-bg.jpeg')" }}
       />
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/85 to-slate-950/75" />
       <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,rgba(220,38,38,0.22),transparent_55%)]" />
 
       <div className="relative z-10 mx-auto w-full max-w-5xl text-center">
-        <div className="hero-enter hero-enter-1 inline-flex items-center gap-2 rounded-full border border-accent/35 bg-accent/10 px-4 py-1.5 text-xs font-medium tracking-wide text-amber-200 sm:text-sm">
+        <div className="hero-enter hero-enter-1 inline-flex items-center gap-2 rounded-full border border-accent/35 bg-accent/10 px-4 py-1.5 text-xs font-light tracking-wide text-amber-200 sm:text-sm">
           <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4" fill="currentColor">
             <path d="m10 1.8 2.2 5 5.4.5-4.1 3.5 1.2 5.2-4.7-2.8-4.7 2.8 1.2-5.2-4.1-3.5 5.4-.5L10 1.8Z" />
           </svg>
           Find your next ride with RideNao
         </div>
 
-        <h1 className="hero-enter hero-enter-2 mx-auto mt-6 max-w-4xl text-4xl font-semibold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-6xl">
-          Your next journey starts with the <span className="bg-gradient-to-r from-amber-300 via-amber-200 to-primary bg-clip-text text-transparent">right ride.</span>
+        <h1 className="hero-enter hero-enter-2 mx-auto mt-6 max-w-4xl text-4xl font-normal leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-[68px]">
+          Wherever you&apos;re headed, start with the <span className="bg-gradient-to-r from-amber-300 via-amber-200 to-primary bg-clip-text text-transparent">right ride.</span>
         </h1>
-        <p className="hero-enter hero-enter-3 mx-auto mt-5 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base lg:text-lg lg:leading-8">
-          Browse a range of cars, choose the dates that work for you, and make more of every trip.
+        <p className="hero-enter hero-enter-3 mx-auto mt-5 max-w-2xl text-sm font-light leading-7 text-slate-300 sm:text-base lg:text-lg lg:leading-8">
+          Compare cars that fit your plans, pick your dates, and hit the road with confidence.
         </p>
 
         <div className="hero-enter hero-enter-4 mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-          <Feature>Cars for every plan</Feature>
-          <Feature>Clear daily pricing</Feature>
-          <Feature>Simple online booking</Feature>
+          <Feature
+            icon={
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 text-amber-400" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
+                <circle cx="7" cy="17" r="2" />
+                <path d="M9 17h6" />
+                <circle cx="17" cy="17" r="2" />
+              </svg>
+            }
+          >
+            A car for every plan
+          </Feature>
+          <Feature
+            icon={
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 text-emerald-400" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            }
+          >
+            Upfront daily rates
+          </Feature>
+          <Feature
+            icon={
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 text-red-500" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+              </svg>
+            }
+          >
+            Book in minutes
+          </Feature>
         </div>
       </div>
 
-      <div className="hero-enter hero-enter-5 relative z-10 mx-auto mt-10 w-full max-w-5xl rounded-2xl border border-white/60 bg-white/95 p-4 shadow-2xl shadow-black/30 backdrop-blur-xl sm:mt-14 sm:p-6">
+      <div className="hero-enter hero-enter-5 relative z-10 mx-auto mt-10 w-full max-w-5xl rounded-md border border-white/60 bg-white/95 p-4 shadow-2xl shadow-black/30 backdrop-blur-xl sm:mt-14 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4">
           <div className="text-left">
             <h2 className="text-lg font-semibold text-foreground sm:text-xl">Find your ride</h2>
@@ -62,7 +89,7 @@ export default function Hero() {
               name="location"
               placeholder="City or area"
               autoComplete="address-level2"
-              className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="h-12 w-full rounded-md border border-slate-200 bg-slate-50 px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </label>
           <label className="flex flex-col gap-1.5 text-xs font-semibold text-slate-700 sm:text-sm">
@@ -70,7 +97,7 @@ export default function Hero() {
             <select
               name="type"
               defaultValue=""
-              className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-normal text-foreground outline-none transition hover:border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="h-12 w-full rounded-md border border-slate-200 bg-slate-50 px-3.5 text-sm font-normal text-foreground outline-none transition hover:border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20"
             >
               {vehicleTypes.map((type) => (
                 <option key={type} value={type === "Any vehicle" ? "" : type.toUpperCase()}>
@@ -81,15 +108,15 @@ export default function Hero() {
           </label>
           <label className="flex flex-col gap-1.5 text-xs font-semibold text-slate-700 sm:text-sm">
             Pickup date
-            <input type="date" name="startDate" className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal text-foreground outline-none transition hover:border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20" />
+            <input type="date" name="startDate" className="h-12 w-full rounded-md border border-slate-200 bg-slate-50 px-3 text-sm font-normal text-foreground outline-none transition hover:border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20" />
           </label>
           <label className="flex flex-col gap-1.5 text-xs font-semibold text-slate-700 sm:text-sm">
             Return date
-            <input type="date" name="endDate" className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal text-foreground outline-none transition hover:border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20" />
+            <input type="date" name="endDate" className="h-12 w-full rounded-md border border-slate-200 bg-slate-50 px-3 text-sm font-normal text-foreground outline-none transition hover:border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20" />
           </label>
           <button
             type="submit"
-            className="flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:col-span-2 lg:col-span-1"
+            className="flex h-12 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:col-span-2 lg:col-span-1"
           >
             <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4" fill="none">
               <circle cx="8.8" cy="8.8" r="5.8" stroke="currentColor" strokeWidth="1.8" />
@@ -99,15 +126,8 @@ export default function Hero() {
           </button>
         </form>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+        <div className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
           <span>Pick your dates and we’ll help you find a match.</span>
-          <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
-            <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 text-emerald-600" fill="none">
-              <path d="m10 2 6 2.2v4.7c0 4-2.5 6.8-6 9.1-3.5-2.3-6-5.1-6-9.1V4.2L10 2Z" stroke="currentColor" strokeWidth="1.5" />
-              <path d="m7.2 9.8 1.8 1.8 3.8-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            Booking details at a glance
-          </span>
         </div>
       </div>
     </section>
