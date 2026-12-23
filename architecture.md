@@ -137,4 +137,12 @@ types/                       # Shared API and domain types
 - Verification: reviewed CSS and class changes; no build or lint run.
 - Suggested commit: `style(client): animate hero content on load`
 
+### Task 9 — Login and registration pages (2026-12-23)
+
+- Added `/login` and `/register` App Router pages that share `components/AuthCard.tsx` for consistent form structure and responsive RideNao styling.
+- Included email/password fields, a Google sign-in option, role selection for new CUSTOMER/OWNER accounts, native required/email/password-length validation, and links between the two pages.
+- This task builds the frontend presentation only. There is no API URL configured yet, so submit and Google actions show a status instead of claiming authentication succeeded. API integration, validation errors from the server, and session handling remain for the authentication step.
+- Verification: reviewed the page/component changes and ran `git diff --check`; no build or lint run.
+- Suggested commit: `feat(client): add login and registration pages`
+
 For each future client task, add the goal, files/features changed, important decisions, and verification performed here. Provide a Conventional Commit message in the final update; do not create a Git commit unless explicitly asked.
