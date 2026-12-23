@@ -146,6 +146,8 @@ export default function RoleDashboard({ role }: { role: DashboardRole }) {
               ? "/dashboard/customer/bookings"
               : role === "customer" && item === "Find a car"
                 ? "/cars"
+                : role === "owner" && item === "Booking requests"
+                  ? "/dashboard/owner/bookings"
                 : role === "customer"
                   ? "/dashboard/customer"
                   : undefined;

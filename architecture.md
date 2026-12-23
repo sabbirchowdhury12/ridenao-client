@@ -219,3 +219,12 @@ For each future client task, add the goal, files/features changed, important dec
 - Changed the customer bookings car photo to a regular `<img>` so URLs returned by the API (including Unsplash) render without requiring a Next.js image hostname configuration. The booking card already supplies fixed dimensions and `object-cover` for consistent display.
 - Verification: `npm run lint` and `npx tsc --noEmit` pass. ESLint reports its expected optimization warning for the regular `<img>` used with externally hosted URLs.
 - Suggested commit: `fix(client): render remote booking car images`
+
+### Task 19 — Owner booking management (2026-12-23)
+
+- Added `/dashboard/owner/bookings` with owner-role protection/redirect, dashboard navigation, owner booking statistics, status filtering, pagination, customer/car/date/price/payment details, and loading, error, and empty states.
+- Added authenticated owner APIs `GET /api/bookings/owner/list` and `GET /api/bookings/owner/stats`. The database query scopes each result and count through `booking.car.ownerId = req.user.id`.
+- Owner actions are explicit: `PAID → APPROVED → PICKED_UP → RETURNED → COMPLETED`; the existing status endpoint accepts only those next statuses and verifies the car belongs to the owner. No endpoint accepts a transition to `PAID`.
+- Added `POST /api/bookings/:id/reject`, restricted to the owning car owner and a `PAID` booking with a successful payment. It records existing `CANCELLED` status with a rejection reason (the schema has no `REJECTED` enum), sets refund amount/status to pending, frees booked dates, and adds status history.
+- Verification: client lint and TypeScript check pass (lint reports the known remote `<img>` optimization warnings); server TypeScript check and `git diff --check` pass. No database-backed endpoint integration check was run.
+- Suggested commit: `feat(bookings): add owner booking management`
