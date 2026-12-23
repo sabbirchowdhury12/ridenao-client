@@ -252,3 +252,18 @@ For each future client task, add the goal, files/features changed, important dec
 - Added ADMIN-only `GET /api/bookings/admin/all` with status, customer/car text search, pagination, and overall booking status counts. It exposes no mutation actions.
 - Verification: client and server TypeScript checks pass, client lint passes with the existing remote-image warnings, and server `git diff --check` passes. No database-backed endpoint integration check was run.
 - Suggested commit: `feat(admin): add user and booking management`
+
+### Task 23 — Provision requested admin account (2026-12-23)
+
+- Created or updated `admin@gmail.com` in the configured database as an unblocked `ADMIN` account. The supplied password is stored as a bcrypt hash; no plaintext credential was added to source files.
+- Verification: database returned the expected email, `ADMIN` role, and unblocked state. Removed the temporary one-time provisioning script after the upsert.
+- Suggested commit: `chore(admin): provision admin account`
+
+### Task 24 — SSLCommerz sandbox checkout (2026-12-23)
+
+- Reused the server’s Payment model, migration, sandbox gateway initialization, URL-encoded success/fail/cancel/IPN callbacks, and validation API checks. Customer initiation verifies ownership and pending/active hold, and uses the booking total from the database.
+- Added Pay Now on pending customer bookings; it calls `POST /api/payments/initiate` and redirects to SSLCommerz’s returned gateway URL.
+- Added `/payment/success`, `/payment/failed`, and `/payment/cancelled` client result pages. Callback success validates transaction ID, amount, currency, validation ID and valid status before changing payment/booking. Failure/cancel updates only pending payments, repeated verified callbacks are idempotent, and late successful payment after hold expiry is marked refund due.
+- Added SSLCommerz sandbox demo placeholders (`testbox` / `qwerty`) to server `.env.example`; replace them and `BACKEND_URL` with the sandbox store credentials and publicly reachable callback base before testing gateway redirects.
+- Verification: pending client/server TypeScript and lint checks; no live sandbox transaction performed.
+- Suggested commit: `feat(payments): integrate SSLCommerz sandbox checkout`
