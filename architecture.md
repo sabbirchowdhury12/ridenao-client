@@ -171,4 +171,13 @@ types/                       # Shared API and domain types
 - Verification: `npm run lint`, `npx tsc --noEmit`, `npm run build`, and `git diff --check` pass.
 - Suggested commit: `feat(client): add auth toasts and clean dashboard layout`
 
+### Task 13 — Car listing and details (2026-12-23)
+
+- Added `/cars` with URL-backed search and server-side filters for vehicle type, location, transmission, fuel, price range, sort field/order, and pagination. Requests call `GET /api/cars`; the page includes loading skeletons, API error feedback, result counts, and an empty state.
+- Added `/cars/[id]` using the Next.js 16 async `params` convention and `GET /api/cars/:id`. The detail view displays the API car fields, owner, daily price, and booked dates.
+- Added shared car/API result types. Filter changes reset pagination to page 1, pagination preserves URL query state, and invalid minimum/maximum price ordering is reported with a toast.
+- The detail page links guests to login with a `returnTo` URL; signed-in non-customer roles see that booking is for customers, and customer booking creation remains a later workflow step.
+- Verification: `npm run lint`, `npx tsc --noEmit`, `npm run build`, and `git diff --check` pass. The dynamic detail params are read inside Suspense to satisfy Next.js 16 prerendering.
+- Suggested commit: `feat(client): add searchable car listing and details`
+
 For each future client task, add the goal, files/features changed, important decisions, and verification performed here. Provide a Conventional Commit message in the final update; do not create a Git commit unless explicitly asked.

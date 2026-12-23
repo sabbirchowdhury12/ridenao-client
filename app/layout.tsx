@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
+import { Suspense } from "react";
 import SiteChrome from "@/components/SiteChrome";
 import { AuthProvider } from "@/components/AuthProvider";
 import "./globals.css";
@@ -24,7 +25,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         <AuthProvider>
-          <SiteChrome />
+          <Suspense fallback={null}>
+            <SiteChrome />
+          </Suspense>
           {children}
         </AuthProvider>
       </body>
