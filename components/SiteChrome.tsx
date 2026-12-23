@@ -7,13 +7,15 @@ import TopBar from "@/components/TopBar";
 
 export default function SiteChrome() {
   const pathname = usePathname();
-  const isDashboardRoute = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
+  const isDashboardRoute =
+    pathname === "/dashboard" || pathname.startsWith("/dashboard/");
+  const isAuthRoute = pathname === "/login" || pathname === "/register";
 
   return (
     <>
-      {!isDashboardRoute && (
+      {!isDashboardRoute && !isAuthRoute && (
         <>
-          <TopBar />
+          {/* <TopBar /> */}
           <Navbar />
         </>
       )}
@@ -29,9 +31,4 @@ export default function SiteChrome() {
             fontSize: "14px",
           },
           success: { iconTheme: { primary: "#16a34a", secondary: "#fff" } },
-          error: { iconTheme: { primary: "#dc2626", secondary: "#fff" } },
-        }}
-      />
-    </>
-  );
-}
+          error: { ic

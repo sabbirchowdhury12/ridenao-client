@@ -267,3 +267,21 @@ For each future client task, add the goal, files/features changed, important dec
 - Added SSLCommerz sandbox demo placeholders (`testbox` / `qwerty`) to server `.env.example`; replace them and `BACKEND_URL` with the sandbox store credentials and publicly reachable callback base before testing gateway redirects.
 - Verification: pending client/server TypeScript and lint checks; no live sandbox transaction performed.
 - Suggested commit: `feat(payments): integrate SSLCommerz sandbox checkout`
+
+### Task 25 — Homepage search form date and vehicle controls (2026-12-23)
+
+- Added a reusable calendar date picker for the homepage trip search, with month navigation, dates before today disabled, and return date constrained to be on or after pickup. Dates remain GET fields to `/cars`.
+- Replaced the plain vehicle dropdown with a selected-state vehicle type choice control while preserving backend enum query values.
+- Verification: `npm run lint` and `npx tsc --noEmit` pass; lint retains only the existing remote-image optimization warnings from other pages.
+
+### Task 26 — Homepage footer (2026-12-24)
+
+- Added a responsive dark footer below the homepage sections with RideNao branding, browse/account links, and phone/WhatsApp contact actions. The WhatsApp link uses the provided number in international format.
+- Verification: client lint and TypeScript pass; lint reports only existing remote car-image warnings.
+- Suggested commit: `feat(client): add RideNao homepage footer`
+- Follow-up: retained a native `<select>` for vehicle type but styled its surface and indicator to match the search card. Allowed the custom date calendar to overflow the hero vertically; the prior section overflow clipping cut off dates past the hero edge. Verification: client lint and TypeScript pass.
+- Refined the homepage available-cars heading to use the car-rental project’s compact uppercase eyebrow and larger title hierarchy, and reduced the browse button radius to `rounded-md`.
+- Replaced the car card’s “View details” action with a WhatsApp link to `01617837797` (international `8801617837797`) and a prefilled message containing that vehicle’s brand, model, year, location, and daily rate.
+- Matched the WhatsApp action to the sibling car-rental card’s emerald button and chat icon, and removed the blank top offset left after removing the card badges.
+- Added a homepage “Why choose RideNao?” section modeled on the car-rental project’s centered section intro and alternating image/copy feature rows, with RideNao-specific booking and product benefits.
+- Verification: client lint and TypeScript pass; lint retains existing remote car-image warnings.

@@ -1,4 +1,14 @@
-const vehicleTypes = ["Any vehicle", "Sedan", "SUV", "Microbus"];
+"use client";
+
+import { useState } from "react";
+import DatePicker from "@/components/DatePicker";
+
+const vehicleTypes = [
+  { value: "", label: "Any vehicle" },
+  { value: "SEDAN", label: "Sedan" },
+  { value: "SUV", label: "SUV" },
+  { value: "MICROBUS", label: "Microbus" },
+];
 
 function Feature({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -12,8 +22,12 @@ function Feature({ icon, children }: { icon: React.ReactNode; children: React.Re
 }
 
 export default function Hero() {
+  const [vehicleType, setVehicleType] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const today = new Date().toISOString().slice(0, 10);
   return (
-    <section className="relative flex min-h-[760px] flex-col justify-between overflow-hidden bg-slate-950 px-4 pb-12 pt-14 sm:px-6 sm:pb-16 sm:pt-20 lg:min-h-[820px] lg:px-8">
+    <section className="relative flex min-h-[760px] flex-col justify-between overflow-x-clip bg-slate-950 px-4 pb-12 pt-14 sm:px-6 sm:pb-16 sm:pt-20 lg:min-h-[820px] lg:px-8">
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-cover bg-center opacity-70"
@@ -81,7 +95,7 @@ export default function Hero() {
           <span className="rounded-full bg-red-50 px-3 py-1.5 text-xs font-semibold text-primary">Start exploring</span>
         </div>
 
-        <form action="/cars" method="get" className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1.1fr_1fr_1fr_1fr_auto]">
+        <form action="/cars" method="get" className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1.35fr_1fr_1fr_auto]">
           <label className="flex flex-col gap-1.5 text-xs font-semibold text-slate-700 sm:text-sm">
             Pickup location
             <input
@@ -92,28 +106,19 @@ export default function Hero() {
               className="h-12 w-full rounded-md border border-slate-200 bg-slate-50 px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </label>
-          <label className="flex flex-col gap-1.5 text-xs font-semibold text-slate-700 sm:text-sm">
+          <label className="flex min-w-0 flex-col gap-1.5 text-xs font-semibold text-slate-700 sm:text-sm">
             Vehicle type
-            <select
-              name="type"
-              defaultValue=""
-              className="h-12 w-full rounded-md border border-slate-200 bg-slate-50 px-3.5 text-sm font-normal text-foreground outline-none transition hover:border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20"
-            >
-              {vehicleTypes.map((type) => (
-                <option key={type} value={type === "Any vehicle" ? "" : type.toUpperCase()}>
-                  {type}
-                </option>
-              ))}
-            </select>
+            <span className="relative block">
+              <select name="type" value={vehicleType} onChange={(event) => setVehicleType(event.target.value)} className="h-12 w-full appearance-none rounded-md border border-slate-200 bg-gradient-to-br from-white to-slate-50 px-3.5 pr-10 text-sm font-medium text-foreground shadow-sm outline-none transition hover:border-slate-300 hover:shadow focus:border-primary focus:ring-2 focus:ring-primary/20">
+                {vehicleTypes.map((type) => <option key={type.value || "any"} value={type.value}>{type.label}</option>)}
+              </select>
+              <svg aria-hidden="true" viewBox="0 0 20 20" className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-primary" fill="none"><path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </span>
           </label>
-          <label className="flex flex-col gap-1.5 text-xs font-semibold text-slate-700 sm:text-sm">
-            Pickup date
-            <input type="date" name="startDate" className="h-12 w-full rounded-md border border-slate-200 bg-slate-50 px-3 text-sm font-normal text-foreground outline-none transition hover:border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20" />
-          </label>
-          <label className="flex flex-col gap-1.5 text-xs font-semibold text-slate-700 sm:text-sm">
-            Return date
-            <input type="date" name="endDate" className="h-12 w-full rounded-md border border-slate-200 bg-slate-50 px-3 text-sm font-normal text-foreground outline-none transition hover:border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20" />
-          </label>
+          <DatePicker label="Pickup date" value={startDate} minDate={today} onChange={(value) => { setStartDate(value); if (endDate && endDate < value) setEndDate(""); }} />
+          <DatePicker label="Return date" value={endDate} minDate={today} disabledBefore={startDate || undefined} onChange={setEndDate} />
+          <input type="hidden" name="startDate" value={startDate} />
+          <input type="hidden" name="endDate" value={endDate} />
           <button
             type="submit"
             className="flex h-12 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:col-span-2 lg:col-span-1"

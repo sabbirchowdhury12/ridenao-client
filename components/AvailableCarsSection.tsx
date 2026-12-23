@@ -39,11 +39,10 @@ export default function AvailableCarsSection() {
       <div className="mx-auto max-w-7xl">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4 sm:mb-9">
           <div>
-            <p className="text-sm font-semibold text-primary">Find your fit</p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">Available cars</h2>
+            <h2 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">Available cars</h2>
             <p className="mt-2 max-w-xl text-sm leading-6 text-muted sm:text-base">Explore the latest cars currently listed for rent on RideNao.</p>
           </div>
-          <Link href="/cars" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-foreground transition hover:border-primary/30 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <Link href="/cars" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-border bg-surface px-4 py-2 text-sm font-semibold text-foreground transition hover:border-primary/30 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
             Browse all cars <span aria-hidden="true">→</span>
           </Link>
         </div>
