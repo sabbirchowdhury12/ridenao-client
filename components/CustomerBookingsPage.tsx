@@ -154,7 +154,7 @@ export default function CustomerBookingsPage() {
       <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-10">
         <header className="mb-7 flex flex-wrap items-center justify-between gap-3">
           <div><p className="text-sm font-medium text-muted">RideNao / Customer</p><h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">My bookings</h1><p className="mt-1 text-sm text-muted">Review your trips, payment status, and pending requests.</p></div>
-          <div className="flex items-center gap-3"><span className="rounded-full border border-primary/15 bg-red-50 px-3 py-1.5 text-xs font-semibold text-primary">Customer account</span><button type="button" onClick={() => { logout(); router.replace("/login"); }} className="rounded-lg border border-border bg-surface px-3 py-2 text-sm font-semibold text-foreground hover:bg-background">Log out</button></div>
+          <div className="flex items-center gap-3"><span className="rounded-full border border-primary/15 bg-red-50 px-3 py-1.5 text-xs font-semibold text-primary">Customer account</span><button type="button" onClick={() => { logout(); router.replace("/"); }} className="rounded-lg border border-border bg-surface px-3 py-2 text-sm font-semibold text-foreground hover:bg-background">Log out</button></div>
         </header>
 
         {statsLoading ? <div aria-label="Loading booking statistics" className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[0, 1, 2, 3].map((item) => <div key={item} className="h-28 animate-pulse rounded-2xl border border-border bg-surface" />)}</div> : statsError ? <p role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{statsError}</p> : <section aria-label="Booking statistics" className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{statCards.map((card) => <article key={card.label} className="rounded-2xl border border-border bg-surface p-5 shadow-sm"><p className="text-sm font-medium text-muted">{card.label}</p><p className="mt-3 text-2xl font-semibold tracking-tight text-foreground">{card.value}</p></article>)}</section>}
@@ -189,3 +189,4 @@ export default function CustomerBookingsPage() {
     </main>
   );
 }
+

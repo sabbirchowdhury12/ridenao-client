@@ -7,10 +7,15 @@ import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google";
 import toast from "react-hot-toast";
 import { api, ApiEnvelope, AuthUser, dashboardPath, getApiError, UserRole } from "@/lib/api";
 import { useAuth } from "@/components/AuthProvider";
+import BrandLogo from "@/components/BrandLogo";
 
 type AuthCardProps = {
   mode: "login" | "register";
 };
+
+type GoogleAuthResult =
+  | { requiresRoleSelection: true; profile: { name: string; email: string } }
+  | { requiresRoleSelection: false; token: string; user: AuthUser };
 
 function GoogleMark() {
   return (
@@ -59,6 +64,9 @@ export default function AuthCard({ mode }: AuthCardProps) {
   const router = useRouter();
   const { setAuthenticatedUser } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [pendingGoogleToken, setPendingGoogleToken] = useState<string | null>(null);
+  const [pendingGoogleProfile, setPendingGoogleProfile] = useState<{ name: string; email: string } | null>(null);
+  const [googleRole, setGoogleRole] = useState<Extract<UserRole, "CUSTOMER" | "OWNER">>("CUSTOMER");
   const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
   function finishLogin(token: string, user: AuthUser, successMessage: string) {
@@ -113,11 +121,17 @@ export default function AuthCard({ mode }: AuthCardProps) {
 
     setIsSubmitting(true);
     try {
-      const { data } = await api.post<ApiEnvelope<{ token: string; user: AuthUser }>>(
+      const { data } = await api.post<ApiEnvelope<GoogleAuthResult>>(
         "/api/auth/google",
         { idToken },
       );
-      finishLogin(data.data.token, data.data.user, "Signed in with Google");
+      if (data.data.requiresRoleSelection) {
+        setPendingGoogleToken(idToken);
+        setPendingGoogleProfile(data.data.profile);
+        setGoogleRole("CUSTOMER");
+      } else {
+        finishLogin(data.data.token, data.data.user, "Signed in with Google");
+      }
     } catch (error) {
       toast.error(getApiError(error, "Google sign-in failed. Please try again."));
     } finally {
@@ -125,34 +139,87 @@ export default function AuthCard({ mode }: AuthCardProps) {
     }
   }
 
-  return (
-    <main className="flex flex-1 items-center justify-center bg-background px-4 py-12 sm:px-6 sm:py-16">
-      <section className="w-full max-w-md rounded-3xl border border-border bg-surface p-6 shadow-xl shadow-slate-900/5 sm:p-9">
-        <div className="mb-7 text-center">
-          <span className="mx-auto mb-4 grid size-12 place-items-center rounded-2xl bg-red-50 text-primary">
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none">
-              <path d="m4 14 1.5-5a2 2 0 0 1 1.9-1.4h9.2A2 2 0 0 1 18.5 9L20 14v4h-2v-1H6v1H4v-4Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-              <path d="M5 13h14" stroke="currentColor" strokeWidth="1.6" />
-              <circle cx="7.5" cy="14.5" r="1" fill="currentColor" />
-              <circle cx="16.5" cy="14.5" r="1" fill="currentColor" />
-            </svg>
-          </span>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            {isRegister ? "Create your account" : "Welcome back"}
-          </h1>
-          <p className="mt-2 text-sm text-muted">
-            {isRegister
-              ? "Join RideNao and find a ride for your next trip."
-              : "Log in to continue to your RideNao account."}
-          </p>
-        </div>
+  async function finishGoogleSignup() {
+    if (!pendingGoogleToken) return;
 
+    setIsSubmitting(true);
+    try {
+      const { data } = await api.post<ApiEnvelope<GoogleAuthResult>>(
+        "/api/auth/google",
+        { idToken: pendingGoogleToken, role: googleRole },
+      );
+      if (data.data.requiresRoleSelection) {
+        toast.error("Choose a role to finish creating your account.");
+        return;
+      }
+      finishLogin(data.data.token, data.data.user, "Google account created successfully");
+    } catch (error) {
+      toast.error(getApiError(error, "Could not finish Google sign-up. Please try again."));
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <main className="flex flex-1 items-center justify-center bg-background px-4 py-8 sm:px-6 sm:py-12">
+      <section className="w-full max-w-md rounded-md border border-border bg-surface p-6 shadow-lg shadow-slate-900/5 sm:p-9">
+        <Link href="/" aria-label="RideNao home" className="group mb-7 inline-flex w-full justify-center rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"><BrandLogo /></Link>
+        <p className="mb-5 text-center text-sm text-muted">
+          {isRegister
+            ? "Join RideNao and find a ride for your next trip."
+            : "Log in to continue to your RideNao account."}
+        </p>
+        {pendingGoogleToken && pendingGoogleProfile ? (
+          <div className="space-y-5">
+            <div className="text-center">
+              <h1 className="text-xl font-semibold tracking-tight text-foreground">Choose your account type</h1>
+              <p className="mt-2 text-sm text-muted">Signed in as {pendingGoogleProfile.email}. Choose how you want to use RideNao.</p>
+            </div>
+            <div className="grid gap-3">
+              <button
+                type="button"
+                aria-pressed={googleRole === "CUSTOMER"}
+                onClick={() => setGoogleRole("CUSTOMER")}
+                className={`rounded-md border p-4 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${googleRole === "CUSTOMER" ? "border-primary bg-red-50/60" : "border-border bg-white hover:border-slate-300"}`}
+              >
+                <span className="block text-sm font-semibold text-foreground">Rent a car</span>
+                <span className="mt-1 block text-xs leading-5 text-muted">Browse cars, book dates, and manage your trips.</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={googleRole === "OWNER"}
+                onClick={() => setGoogleRole("OWNER")}
+                className={`rounded-md border p-4 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${googleRole === "OWNER" ? "border-primary bg-red-50/60" : "border-border bg-white hover:border-slate-300"}`}
+              >
+                <span className="block text-sm font-semibold text-foreground">List my cars</span>
+                <span className="mt-1 block text-xs leading-5 text-muted">Add vehicles and manage incoming bookings.</span>
+              </button>
+            </div>
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={() => void finishGoogleSignup()}
+              className="flex h-12 w-full items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-70"
+            >
+              {isSubmitting ? "Please wait…" : `Continue as ${googleRole === "OWNER" ? "owner" : "customer"}`}
+            </button>
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={() => { setPendingGoogleToken(null); setPendingGoogleProfile(null); }}
+              className="w-full text-sm font-semibold text-muted transition hover:text-foreground disabled:opacity-60"
+            >
+              Cancel and use another sign-in method
+            </button>
+          </div>
+        ) : (
+          <>
         {googleClientId ? (
           <GoogleOAuthProvider clientId={googleClientId}>
             <GoogleLogin
               onSuccess={({ credential }) => void handleGoogleSuccess(credential)}
               onError={() => toast.error("Google sign-in failed. Please try again.")}
-              width="100%"
+              width={240}
               text="continue_with"
               shape="rectangular"
               theme="outline"
@@ -163,11 +230,11 @@ export default function AuthCard({ mode }: AuthCardProps) {
           <button
             type="button"
             disabled
-            title="Set NEXT_PUBLIC_GOOGLE_CLIENT_ID to enable Google sign-in"
+            title="Set NEXT_PUBLIC_GOOGLE_CLIENT_ID in ridenao-client/.env.local to enable Google sign-in"
             className="flex h-12 w-full cursor-not-allowed items-center justify-center gap-3 rounded-xl border border-border bg-white text-sm font-semibold text-muted opacity-75"
           >
             <GoogleMark />
-            Google sign-in unavailable
+            Google sign-in not configured
           </button>
         )}
 
@@ -185,15 +252,20 @@ export default function AuthCard({ mode }: AuthCardProps) {
             <>
               <Field label="Your name" name="name" placeholder="e.g. Amina Rahman" autoComplete="name" minLength={2} />
               <label className="flex flex-col gap-2 text-sm font-semibold text-foreground">
-                I want to
-                <select
-                  name="role"
-                  defaultValue="CUSTOMER"
-                  className="h-12 rounded-xl border border-border bg-white px-3.5 text-sm font-normal text-foreground outline-none transition hover:border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/15"
-                >
-                  <option value="CUSTOMER">Rent a car</option>
-                  <option value="OWNER">List my cars</option>
-                </select>
+                <span>I want to</span>
+                <span className="relative">
+                  <select
+                    name="role"
+                    defaultValue="CUSTOMER"
+                    className="h-12 w-full appearance-none rounded-xl border border-border bg-white px-3.5 pr-11 text-sm font-normal text-foreground outline-none transition hover:border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/15"
+                  >
+                    <option value="CUSTOMER">Rent a car</option>
+                    <option value="OWNER">List my cars</option>
+                  </select>
+                  <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-muted">
+                    <path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
               </label>
             </>
           )}
@@ -231,7 +303,10 @@ export default function AuthCard({ mode }: AuthCardProps) {
             {isRegister ? "Log in" : "Create an account"}
           </Link>
         </p>
+          </>
+        )}
       </section>
     </main>
   );
 }
+

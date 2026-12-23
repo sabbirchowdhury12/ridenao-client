@@ -279,9 +279,78 @@ For each future client task, add the goal, files/features changed, important dec
 - Added a responsive dark footer below the homepage sections with RideNao branding, browse/account links, and phone/WhatsApp contact actions. The WhatsApp link uses the provided number in international format.
 - Verification: client lint and TypeScript pass; lint reports only existing remote car-image warnings.
 - Suggested commit: `feat(client): add RideNao homepage footer`
+
+### Task 27 ‚Äî Auth page chrome and layout (2026-12-24)
+
+- Hid navbar/topbar chrome on `/login` and `/register` while leaving the toast provider available.
+- Kept the shared auth card focused on the login/register form in a centered single-column layout. Existing API, OAuth, form fields, and return-to behavior remain in the same component.
+- Matched the available-car loading skeleton outer radius to the `CarCard` radius (`rounded-md`).
+- Verification: client lint and TypeScript pass; lint reports existing remote-image warnings.
+- Suggested commit: `style(client): simplify auth form and match car skeleton radius`
 - Follow-up: retained a native `<select>` for vehicle type but styled its surface and indicator to match the search card. Allowed the custom date calendar to overflow the hero vertically; the prior section overflow clipping cut off dates past the hero edge. Verification: client lint and TypeScript pass.
 - Refined the homepage available-cars heading to use the car-rental project‚Äôs compact uppercase eyebrow and larger title hierarchy, and reduced the browse button radius to `rounded-md`.
 - Replaced the car card‚Äôs ‚ÄúView details‚Äù action with a WhatsApp link to `01617837797` (international `8801617837797`) and a prefilled message containing that vehicle‚Äôs brand, model, year, location, and daily rate.
 - Matched the WhatsApp action to the sibling car-rental card‚Äôs emerald button and chat icon, and removed the blank top offset left after removing the card badges.
 - Added a homepage ‚ÄúWhy choose RideNao?‚Äù section modeled on the car-rental project‚Äôs centered section intro and alternating image/copy feature rows, with RideNao-specific booking and product benefits.
 - Verification: client lint and TypeScript pass; lint retains existing remote car-image warnings.
+
+### Task 28 ó Stable footer copyright year (2026-12-24)
+
+- Replaced the render-time `new Date().getFullYear()` in the shared footer with the current site year (`2026`) so Next.js can prerender the route without depending on a changing runtime value.
+- Verification: lint and TypeScript checks run after the footer update.
+- Suggested commit: `fix(client): use stable footer copyright year`
+
+### Task 29 ó Center auth branding and remove form icon (2026-12-24)
+
+- Removed the decorative car icon from the shared login/register form and centered the RideNao logo above the form content.
+- Verification: client TypeScript and lint checks pass; existing remote-image lint warnings remain.
+- Suggested commit: `style(client): center auth logo and remove form icon`
+
+### Task 30 ó Register role selector styling (2026-12-24)
+
+- Styled the register role selector with a full-width custom chevron, consistent field height and spacing, and focus styling while retaining the native select and existing options.
+- Verification: client TypeScript and lint checks pass; existing remote-image lint warnings remain.
+- Suggested commit: `style(client): refine register role selector`
+
+### Task 31 ó Remove auth page headings (2026-12-24)
+
+- Removed the ìCreate your accountî and ìWelcome backî headings and their supporting copy from the shared auth card, reducing the space before the sign-in controls.
+- Verification: client TypeScript and lint checks pass; existing remote-image lint warnings remain.
+- Suggested commit: `style(client): remove auth form headings`
+
+### Task 32 ó Restore auth subtitle (2026-12-24)
+
+- Restored the login/register supporting subtitle under the centered RideNao logo while keeping the page headings removed and spacing compact.
+- Suggested commit: `style(client): restore auth page subtitle`
+
+### Task 33 ó Match auth card radius to car cards (2026-12-24)
+
+- Updated the shared login/register card outer radius from `rounded-2xl` to `rounded-md`, matching the homepage car card.
+- Suggested commit: `style(client): match auth card radius to car cards`
+
+### Task 34 ó Google sign-in configuration guide (2026-12-24)
+
+- Documented Google OAuth Web client setup, authorized JavaScript origins, development and production environment variables, and the existing client-to-server ID-token verification flow in `GOOGLE_AUTH_SETUP.md`.
+- Updated `.env.example` with the public client ID placeholder and clarified that it must match server `GOOGLE_CLIENT_ID`; improved the unconfigured button label and setup hint.
+- No real Google client ID was available in the workspace, so live sign-in cannot be completed until the owner creates a Google OAuth client and adds the ID to both app environments.
+- Suggested commit: `docs(auth): document Google sign-in setup`
+
+### Task 35 ó Google button width warning (2026-12-24)
+
+- Changed the Google Identity Services button width from the invalid percentage value to a supported pixel width (`240`).
+- The hydration diff in the supplied browser log is from `data-temp-mail-org` and autofill styles injected into the email input, consistent with a browser extension modifying the DOM before hydration; verify in a clean profile or with that extension disabled.
+- Verification: client TypeScript and lint checks pass; lint reports existing remote-image warnings.
+- Suggested commit: `fix(auth): set Google button width in pixels`
+
+### Task 36 ó Google first-login role selection (2026-12-24)
+
+- Updated the Google auth flow so an existing account signs in with its stored role, while a verified Google identity with no RideNao account is asked to choose Customer or Owner before account creation.
+- The server accepts only CUSTOMER/OWNER for Google signup and does not create a user before the choice. The client keeps the verified Google ID token only in component memory; closing the page cancels the incomplete signup and repeats role selection on the next attempt.
+- Updated `GOOGLE_AUTH_SETUP.md` to describe the role-selection behavior.
+- Suggested commit: `feat(auth): ask new Google users to choose a role`
+
+### Task 37 ó Dashboard logout destination (2026-12-24)
+
+- Changed customer, owner, and admin dashboard logout actions to clear the session and redirect to the homepage (`/`).
+- Suggested commit: `fix(auth): return to homepage after logout`
+

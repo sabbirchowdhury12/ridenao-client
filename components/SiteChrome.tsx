@@ -3,7 +3,6 @@
 import { usePathname } from "next/navigation";
 import { Toaster } from "react-hot-toast";
 import Navbar from "@/components/Navbar";
-import TopBar from "@/components/TopBar";
 
 export default function SiteChrome() {
   const pathname = usePathname();
@@ -15,7 +14,6 @@ export default function SiteChrome() {
     <>
       {!isDashboardRoute && !isAuthRoute && (
         <>
-          {/* <TopBar /> */}
           <Navbar />
         </>
       )}
@@ -31,4 +29,9 @@ export default function SiteChrome() {
             fontSize: "14px",
           },
           success: { iconTheme: { primary: "#16a34a", secondary: "#fff" } },
-          error: { ic
+          error: { iconTheme: { primary: "#dc2626", secondary: "#fff" } },
+        }}
+      />
+    </>
+  );
+}

@@ -31,7 +31,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-surface/95 shadow-sm backdrop-blur-md">
-      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 ">
         <Link
           href="/"
           onClick={closeMenu}
@@ -41,7 +41,10 @@ export default function Navbar() {
           <BrandLogo />
         </Link>
 
-        <nav aria-label="Main navigation" className="hidden items-center gap-8 md:flex">
+        <nav
+          aria-label="Main navigation"
+          className="hidden items-center gap-8 md:flex"
+        >
           {primaryLinks.map((link) => (
             <Link
               key={link.label}
@@ -59,30 +62,60 @@ export default function Navbar() {
             className={`flex min-w-[148px] justify-end transition-opacity duration-300 ease-out ${showAuth ? "opacity-100" : "pointer-events-none opacity-0"}`}
           >
             {isMounted && user ? (
-              <Link href={dashboardPath(user.role)} className="rounded-lg px-4 py-2.5 text-base font-medium text-foreground transition-colors hover:bg-background hover:text-primary">
+              <Link
+                href={dashboardPath(user.role)}
+                className="rounded-lg px-4 py-2.5 text-base font-medium text-foreground transition-colors hover:bg-background hover:text-primary"
+              >
                 My dashboard
               </Link>
             ) : (
-              <Link href="/login" className="rounded-lg px-4 py-2.5 text-base font-medium text-foreground transition-colors hover:bg-background hover:text-primary">Get started</Link>
+              <Link
+                href="/login"
+                className="rounded-lg px-4 py-2.5 text-base font-medium text-foreground transition-colors hover:bg-background hover:text-primary"
+              >
+                Get started
+              </Link>
             )}
           </div>
         </div>
 
         <button
           type="button"
-          aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-label={
+            isMenuOpen ? "Close navigation menu" : "Open navigation menu"
+          }
           aria-expanded={isMenuOpen}
           aria-controls="mobile-navigation"
           onClick={() => setIsMenuOpen((open) => !open)}
           className="grid size-10 place-items-center rounded-lg text-foreground transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:hidden"
         >
           {isMenuOpen ? (
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none">
-              <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="size-6"
+              fill="none"
+            >
+              <path
+                d="m6 6 12 12M18 6 6 18"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
             </svg>
           ) : (
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none">
-              <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="size-6"
+              fill="none"
+            >
+              <path
+                d="M4 7h16M4 12h16M4 17h16"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
             </svg>
           )}
         </button>
