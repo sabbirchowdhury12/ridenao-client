@@ -1,7 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google";
+import { api, ApiEnvelope, AuthUser, dashboardPath, getApiError, UserRole } from "@/lib/api";
+import { useAuth } from "@/components/AuthProvider";
 
 type AuthCardProps = {
   mode: "login" | "register";
@@ -51,7 +55,72 @@ function Field({
 
 export default function AuthCard({ mode }: AuthCardProps) {
   const isRegister = mode === "register";
+  const router = useRouter();
+  const { setAuthenticatedUser } = useAuth();
   const [formMessage, setFormMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+
+  function finishLogin(token: string, user: AuthUser) {
+    setAuthenticatedUser(token, user);
+    const requestedPath = new URLSearchParams(window.location.search).get("returnTo");
+    const destination = requestedPath?.startsWith("/") && !requestedPath.startsWith("//")
+      ? requestedPath
+      : dashboardPath(user.role);
+    router.push(destination);
+  }
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setFormMessage("");
+    setIsSubmitting(true);
+    const values = new FormData(event.currentTarget);
+    const credentials = {
+      email: String(values.get("email") ?? "").trim().toLowerCase(),
+      password: String(values.get("password") ?? ""),
+    };
+
+    try {
+      if (isRegister) {
+        await api.post<ApiEnvelope<AuthUser>>("/api/auth/register", {
+          name: String(values.get("name") ?? "").trim(),
+          ...credentials,
+          role: String(values.get("role") ?? "CUSTOMER") as UserRole,
+        });
+      }
+
+      const { data } = await api.post<ApiEnvelope<{ token: string; user: AuthUser }>>(
+        "/api/auth/login",
+        credentials,
+      );
+      finishLogin(data.data.token, data.data.user);
+    } catch (error) {
+      setFormMessage(getApiError(error, "Unable to authenticate. Please try again."));
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function handleGoogleSuccess(idToken?: string) {
+    if (!idToken) {
+      setFormMessage("Google did not return an ID token. Please try again.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setFormMessage("");
+    try {
+      const { data } = await api.post<ApiEnvelope<{ token: string; user: AuthUser }>>(
+        "/api/auth/google",
+        { idToken },
+      );
+      finishLogin(data.data.token, data.data.user);
+    } catch (error) {
+      setFormMessage(getApiError(error, "Google sign-in failed. Please try again."));
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   return (
     <main className="flex flex-1 items-center justify-center bg-background px-4 py-12 sm:px-6 sm:py-16">
@@ -75,14 +144,29 @@ export default function AuthCard({ mode }: AuthCardProps) {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setFormMessage("Google sign-in is not connected yet.")}
-          className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-border bg-white text-sm font-semibold text-foreground transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
-          <GoogleMark />
-          Continue with Google
-        </button>
+        {googleClientId ? (
+          <GoogleOAuthProvider clientId={googleClientId}>
+            <GoogleLogin
+              onSuccess={({ credential }) => void handleGoogleSuccess(credential)}
+              onError={() => setFormMessage("Google sign-in failed. Please try again.")}
+              width="100%"
+              text="continue_with"
+              shape="rectangular"
+              theme="outline"
+              size="large"
+            />
+          </GoogleOAuthProvider>
+        ) : (
+          <button
+            type="button"
+            disabled
+            title="Set NEXT_PUBLIC_GOOGLE_CLIENT_ID to enable Google sign-in"
+            className="flex h-12 w-full cursor-not-allowed items-center justify-center gap-3 rounded-xl border border-border bg-white text-sm font-semibold text-muted opacity-75"
+          >
+            <GoogleMark />
+            Google sign-in unavailable
+          </button>
+        )}
 
         <div className="my-6 flex items-center gap-3 text-xs text-slate-400">
           <span className="h-px flex-1 bg-border" />
@@ -92,10 +176,7 @@ export default function AuthCard({ mode }: AuthCardProps) {
 
         <form
           className="space-y-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setFormMessage("Authentication is not connected yet.");
-          }}
+          onSubmit={handleSubmit}
         >
           {isRegister && (
             <>
@@ -131,9 +212,10 @@ export default function AuthCard({ mode }: AuthCardProps) {
 
           <button
             type="submit"
-            className="flex h-12 w-full items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            disabled={isSubmitting}
+            className="flex h-12 w-full items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-70"
           >
-            {isRegister ? "Create account" : "Log in"}
+            {isSubmitting ? "Please wait…" : isRegister ? "Create account" : "Log in"}
           </button>
         </form>
 

@@ -145,4 +145,23 @@ types/                       # Shared API and domain types
 - Verification: reviewed the page/component changes and ran `git diff --check`; no build or lint run.
 - Suggested commit: `feat(client): add login and registration pages`
 
+### Task 10 — Role dashboard previews (2026-12-23)
+
+- Read the full client `guideline.tsxt`. It requires distinct CUSTOMER, OWNER, and ADMIN dashboards, role-aware navigation, and database-backed stats; admin also needs user role/block management.
+- Added a simple `/dashboard` preview index and separate `/dashboard/customer`, `/dashboard/owner`, and `/dashboard/admin` routes backed by a shared `components/RoleDashboard.tsx` shell with role-specific labels, navigation, copy, and first actions.
+- These are intentionally UI previews: they do not claim to authenticate, enforce private-route access, or show fabricated stats. The forms are still frontend-only, so login/register cannot yet route automatically based on a verified account role. Those behaviors and real dashboard data require the API/session integration task.
+- Verification: reviewed route/component changes and ran `git diff --check`; no build or lint run.
+- Suggested commit: `feat(client): add role-specific dashboard previews`
+
+### Task 11 — Backend authentication and dashboard integration (2026-12-23)
+
+- Added a shared Axios client in `lib/api.ts` and `.env.example` entries for `NEXT_PUBLIC_API_URL` and optional `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
+- Login now calls `POST /api/auth/login`; registration calls `POST /api/auth/register`, then logs the new account in; Google sign-in calls `POST /api/auth/google` when the public Google client ID is configured. Successful auth stores the returned JWT and user, then redirects to a safe `returnTo` path or the account role's dashboard.
+- Added `AuthProvider` to restore the session using `GET /api/auth/me`, clear invalid tokens, expose logout, and drive authenticated navigation. JWTs are currently held in browser `localStorage` because the backend returns them in JSON and does not set an HttpOnly cookie. This makes integration straightforward but exposes the token to scripts running in the page; continue to prevent XSS, and revisit HttpOnly cookies if the backend adds cookie-based auth.
+- Dashboard pages now require a restored session, redirect guests to login, correct users to the dashboard matching their API-provided role, and load real stats from `/api/dashboard/customer`, `/api/dashboard/owner`, or `/api/admin/stats` with loading and error states.
+- Replaced the starter README with RideNao setup instructions, role destinations, environment-variable guidance, and the token storage decision and tradeoff required by the hiring brief. Added a `.gitignore` exception so the safe `.env.example` template is trackable.
+- Admin/owner dashboard actions point to UI routes that are still planned; car discovery UI routes and the detailed dashboard tools remain follow-up work. Backend role guards remain authoritative.
+- Verification: `npm run lint`, `npx tsc --noEmit`, and `npm run build` pass. The first build exposed a missing auth-provider boundary around the shared navbar; the root layout now places the navbar and routed pages inside the provider.
+- Suggested commit: `feat(client): integrate auth and role dashboards with API`
+
 For each future client task, add the goal, files/features changed, important decisions, and verification performed here. Provide a Conventional Commit message in the final update; do not create a Git commit unless explicitly asked.

@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useAuth } from "@/components/AuthProvider";
+import { dashboardPath } from "@/lib/api";
 
 const primaryLinks = [
   { label: "Browse cars", href: "/cars" },
@@ -58,6 +61,8 @@ function BrandLogo() {
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const router = useRouter();
+  const { user, isLoading, logout } = useAuth();
 
   function closeMenu() {
     setIsMenuOpen(false);
@@ -88,18 +93,21 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          <Link
-            href="/login"
-            className="rounded-lg px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-background hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            Log in
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            Get started
-          </Link>
+          {!isLoading && user ? (
+            <>
+              <Link href={dashboardPath(user.role)} className="rounded-lg px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-background hover:text-primary">
+                My dashboard
+              </Link>
+              <button type="button" onClick={() => { logout(); router.push("/"); }} className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover">
+                Log out
+              </button>
+            </>
+          ) : !isLoading ? (
+            <>
+              <Link href="/login" className="rounded-lg px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-background hover:text-primary">Log in</Link>
+              <Link href="/register" className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover">Get started</Link>
+            </>
+          ) : null}
         </div>
 
         <button
@@ -139,7 +147,13 @@ export default function Navbar() {
                 {link.label}
               </Link>
             ))}
-            <div className="mt-2 flex gap-3 border-t border-border pt-4">
+            {!isLoading && user ? (
+              <div className="mt-2 flex gap-3 border-t border-border pt-4">
+                <Link href={dashboardPath(user.role)} onClick={closeMenu} className="flex-1 rounded-lg border border-border px-4 py-2.5 text-center text-sm font-semibold text-foreground transition-colors hover:bg-background">My dashboard</Link>
+                <button type="button" onClick={() => { closeMenu(); logout(); router.push("/"); }} className="flex-1 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover">Log out</button>
+              </div>
+            ) : !isLoading ? (
+              <div className="mt-2 flex gap-3 border-t border-border pt-4">
               <Link
                 href="/login"
                 onClick={closeMenu}
@@ -154,7 +168,8 @@ export default function Navbar() {
               >
                 Get started
               </Link>
-            </div>
+              </div>
+            ) : null}
           </div>
         </nav>
       )}

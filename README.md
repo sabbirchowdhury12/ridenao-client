@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RideNao Client
 
-## Getting Started
+RideNao is a car and bike rental frontend built with Next.js App Router, React, TypeScript, and Tailwind CSS. It supports customer, owner, and admin experiences backed by the separate Express API in `ridenao-server`.
 
-First, run the development server:
+## Local setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Install dependencies with `npm install`.
+2. Copy `.env.example` to `.env.local`.
+3. Set `NEXT_PUBLIC_API_URL` to the running backend origin. For local development, the default is `http://localhost:5000`.
+4. To enable Google sign-in, set `NEXT_PUBLIC_GOOGLE_CLIENT_ID` to the same Google OAuth client ID configured as `GOOGLE_CLIENT_ID` on the backend.
+5. Start the app with `npm run dev` and open `http://localhost:3000`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`NEXT_PUBLIC_*` values are included in browser code. Put only the API origin and Google public client ID there; keep database, JWT signing, and payment secrets in the server environment.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Authentication and token storage
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The backend returns its JWT in the JSON response after email/password or Google login. The client stores that token in browser `localStorage` under `ridenao_access_token`, then sends it as `Authorization: Bearer <token>` for private requests. On page reload, the client calls `/api/auth/me` to restore the user and current role. Logging out removes the token.
 
-## Learn More
+This storage choice matches the current backend contract, which returns a token and does not issue an HttpOnly cookie. JavaScript running in the page can read local storage, so preventing cross-site scripting is important. An HttpOnly, Secure, SameSite cookie would reduce token exposure to JavaScript, but requires coordinated cookie and CSRF support in the backend before switching.
 
-To learn more about Next.js, take a look at the following resources:
+## Role dashboards
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `CUSTOMER` → `/dashboard/customer` (customer booking and spending stats)
+- `OWNER` → `/dashboard/owner` (vehicle, booking, and earnings stats)
+- `ADMIN` → `/dashboard/admin` (platform user, car, booking, and revenue stats)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+After login, the client sends users to the dashboard matching the role returned by the API. Dashboard routes also check the restored session and correct a user to their own role route. The backend remains responsible for authorization.
 
-## Deploy on Vercel
+## Commands
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run dev` — start local development
+- `npm run lint` — run ESLint
+- `npm run build` — create an optimized production build
+- `npm start` — serve a production build
