@@ -141,11 +141,17 @@ export default function RoleDashboard({ role }: { role: DashboardRole }) {
       <aside className="hidden w-64 shrink-0 border-r border-border bg-surface p-5 md:block">
         <p className="px-3 pb-4 text-xs font-semibold uppercase tracking-[0.14em] text-muted">{content.label} workspace</p>
         <nav aria-label={`${content.label} dashboard`} className="space-y-1">
-          {content.menu.map((item, index) => (
-            <div key={item} aria-current={index === 0 ? "page" : undefined} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${index === 0 ? "bg-red-50 text-primary" : "text-slate-600"}`}>
-              <DashboardIcon name={item} />{item}
-            </div>
-          ))}
+          {content.menu.map((item, index) => {
+            const href = role === "customer" && item === "My bookings"
+              ? "/dashboard/customer/bookings"
+              : role === "customer" && item === "Find a car"
+                ? "/cars"
+                : role === "customer"
+                  ? "/dashboard/customer"
+                  : undefined;
+            const className = `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${index === 0 ? "bg-red-50 text-primary" : "text-slate-600"}`;
+            return href ? <Link key={item} href={href} className={className}><DashboardIcon name={item} />{item}</Link> : <div key={item} className={className}><DashboardIcon name={item} />{item}</div>;
+          })}
         </nav>
       </aside>
 

@@ -205,3 +205,17 @@ types/                       # Shared API and domain types
 - Suggested commit: `style(client): match car-rental vehicle card design`
 
 For each future client task, add the goal, files/features changed, important decisions, and verification performed here. Provide a Conventional Commit message in the final update; do not create a Git commit unless explicitly asked.
+
+### Task 17 — Customer booking management (2026-12-23)
+
+- Added `/dashboard/customer/bookings` with customer authentication/role redirects, dashboard navigation, server-backed status filtering and pagination, car/date/price details, latest payment status, and per-customer booking statistics. The page includes loading, retryable error, empty, and populated states.
+- Pending bookings can be edited inline or deleted with an inline confirmation. The client calls `PATCH /api/bookings/:id/dates` and `DELETE /api/bookings/:id`; the server verifies the authenticated customer owns the booking and that it is still pending. Date updates validate the range, recalculate inclusive-day pricing, replace reserved dates atomically, and return `409` on availability conflicts. Deletion is blocked when a booking has a payment other than pending/failed.
+- Added `GET /api/bookings/mine/list` (status/page/limit) and `GET /api/bookings/mine/stats`. Both scope all queries to the authenticated customer; stats count statuses, upcoming bookings, and spend from that customer’s bookings.
+- Verification: client lint and TypeScript checks plus server TypeScript check pass; client `git diff --check` passes. No database-backed endpoint integration check was run.
+- Suggested commit: `feat(bookings): add customer booking management`
+
+### Task 18 — Remote car images on bookings (2026-12-23)
+
+- Changed the customer bookings car photo to a regular `<img>` so URLs returned by the API (including Unsplash) render without requiring a Next.js image hostname configuration. The booking card already supplies fixed dimensions and `object-cover` for consistent display.
+- Verification: `npm run lint` and `npx tsc --noEmit` pass. ESLint reports its expected optimization warning for the regular `<img>` used with externally hosted URLs.
+- Suggested commit: `fix(client): render remote booking car images`
