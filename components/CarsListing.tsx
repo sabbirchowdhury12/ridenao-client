@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { api, ApiEnvelope, getApiError } from "@/lib/api";
 import { CarListResult, CarsQuery } from "@/types/car";
+import CarCard from "@/components/CarCard";
 
 const PAGE_SIZE = 9;
 
@@ -13,10 +13,6 @@ function readNumber(value: string | null) {
   if (!value) return undefined;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : undefined;
-}
-
-function formatPrice(value: number | string) {
-  return `৳${Number(value).toLocaleString("en-BD")}`;
 }
 
 function updatePageQuery(current: URLSearchParams, page: number) {
@@ -181,22 +177,7 @@ export default function CarsListing() {
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {cars.map((car) => (
-                <article key={car.id} className="group overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
-                  <Link href={`/cars/${car.id}`} className="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-                    <div role="img" aria-label={`${car.brand} ${car.name}`} className="relative h-48 bg-slate-200 bg-cover bg-center" style={{ backgroundImage: `linear-gradient(0deg, rgba(15,23,42,.14), rgba(15,23,42,.02)), url("${car.imageUrl}")` }}>
-                      <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold text-foreground shadow-sm">{car.type}</span>
-                    </div>
-                    <div className="p-4">
-                      <p className="text-xs font-medium text-muted">{car.brand} · {car.modelYear}</p>
-                      <h2 className="mt-1 truncate text-lg font-semibold text-foreground group-hover:text-primary">{car.name}</h2>
-                      <p className="mt-2 flex items-center gap-1.5 text-xs text-muted"><svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 text-primary" fill="none"><path d="M16 8.3c0 4-6 9-6 9s-6-5-6-9a6 6 0 1 1 12 0Z" stroke="currentColor" strokeWidth="1.5" /><circle cx="10" cy="8" r="2" stroke="currentColor" strokeWidth="1.5" /></svg>{car.location}</p>
-                      <div className="mt-4 flex items-end justify-between border-t border-slate-100 pt-4">
-                        <div><span className="text-xl font-bold text-primary">{formatPrice(car.pricePerDay)}</span><span className="ml-1 text-xs text-muted">/ day</span></div>
-                        <span className="text-xs font-semibold text-foreground">View details <span aria-hidden="true">→</span></span>
-                      </div>
-                    </div>
-                  </Link>
-                </article>
+                <CarCard key={car.id} car={car} />
               ))}
             </div>
           )}

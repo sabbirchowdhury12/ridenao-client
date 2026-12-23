@@ -180,4 +180,28 @@ types/                       # Shared API and domain types
 - Verification: `npm run lint`, `npx tsc --noEmit`, `npm run build`, and `git diff --check` pass. The dynamic detail params are read inside Suspense to satisfy Next.js 16 prerendering.
 - Suggested commit: `feat(client): add searchable car listing and details`
 
+### Task 14 — Customer booking form on car details (2026-12-23)
+
+- Added `components/BookingForm.tsx` and integrated it into `components/CarDetails.tsx` for authenticated CUSTOMER accounts only.
+- The custom date calendar disables past dates and all backend `bookedDates`. It also disables return dates earlier than pickup, ranges longer than the backend's 30-day maximum, and return dates whose range would cross an unavailable date.
+- Shows inclusive rental day count and an estimated `pricePerDay × days` total, then submits `{ carId, startDate, endDate }` to `POST /api/bookings` with the saved Bearer token.
+- Guests get a sign-in link with `returnTo=/cars/:id`; OWNER/ADMIN users see a customer-only notice. Loading is reflected in the submit button. A `409` shows the server error via toast, clears the selected range, and reloads car availability; success shows booking status and ID.
+- Verification: `npm run lint`, `npx tsc --noEmit`, and `npm run build` pass.
+- Suggested commit: `feat(client): add customer car booking form`
+
+### Task 15 — Homepage available cars section (2026-12-23)
+
+- Added `components/AvailableCarsSection.tsx` below the landing hero. It requests the latest three active listings from `GET /api/cars`, renders responsive cards linking to each car detail page, and offers a link to the full listing.
+- Includes loading skeletons, API error display/toast, and an empty-inventory state.
+- Verification: `npm run lint`, `npx tsc --noEmit`, `npm run build`, and `git diff --check` pass.
+- Suggested commit: `feat(client): show available cars on homepage`
+
+### Task 16 — Shared car-rental inspired card design (2026-12-23)
+
+- Added `components/CarCard.tsx` with the sibling project's compact bordered card composition: badges, brand/title, large image with model-year badge, three-column vehicle specs, shaded price panel, and paired actions.
+- Used RideNao's actual data fields (seats, transmission, fuel type, daily price, owner); weekly/monthly prices and other absent features are not invented.
+- Reused the card in both the homepage available-cars section and `/cars` listing. The booking action links to the booking area on car details.
+- Verification: `npm run lint`, `npx tsc --noEmit`, `npm run build`, and `git diff --check` pass.
+- Suggested commit: `style(client): match car-rental vehicle card design`
+
 For each future client task, add the goal, files/features changed, important decisions, and verification performed here. Provide a Conventional Commit message in the final update; do not create a Git commit unless explicitly asked.

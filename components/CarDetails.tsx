@@ -6,6 +6,7 @@ import { toast } from "react-hot-toast";
 import { useAuth } from "@/components/AuthProvider";
 import { api, ApiEnvelope, getApiError } from "@/lib/api";
 import { Car } from "@/types/car";
+import BookingForm from "@/components/BookingForm";
 
 function formatPrice(value: number | string) {
   return `৳${Number(value).toLocaleString("en-BD")}`;
@@ -21,10 +22,11 @@ function formatDate(value: string) {
 }
 
 export default function CarDetails({ carId }: { carId: string }) {
-  const { user } = useAuth();
+  const { user, isLoading: isAuthLoading } = useAuth();
   const [car, setCar] = useState<Car | null>(null);
   const [loadedCarId, setLoadedCarId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
+  const [refreshVersion, setRefreshVersion] = useState(0);
   const isLoading = loadedCarId !== carId;
 
   useEffect(() => {
@@ -47,7 +49,7 @@ export default function CarDetails({ carId }: { carId: string }) {
       });
 
     return () => { isCurrent = false; };
-  }, [carId]);
+  }, [carId, refreshVersion]);
 
   if (isLoading) {
     return (
@@ -109,7 +111,7 @@ export default function CarDetails({ carId }: { carId: string }) {
             </section>
           </div>
 
-          <aside className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6 lg:sticky lg:top-6">
+          <aside id="booking" className="scroll-mt-6 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6 lg:sticky lg:top-6">
             <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-primary">{car.type}</span>
             <h2 className="mt-4 text-xl font-semibold text-foreground">{car.name}</h2>
             <p className="mt-1 text-sm text-muted">{car.brand} · {car.modelYear} · {car.location}</p>
@@ -118,16 +120,26 @@ export default function CarDetails({ carId }: { carId: string }) {
               <span className="ml-1 text-sm text-muted">per day</span>
             </div>
             <p className="mt-4 text-sm leading-6 text-muted">Choose your trip dates when you’re ready to request this car.</p>
-            {user ? (
-              <button type="button" disabled className="mt-5 flex min-h-12 w-full cursor-not-allowed items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-white opacity-70">
-                {user.role === "CUSTOMER" ? "Booking flow coming next" : "Customer account required to book"}
-              </button>
+            {isAuthLoading ? (
+              <div className="mt-5 h-12 animate-pulse rounded-xl bg-slate-200" />
+            ) : user?.role === "CUSTOMER" ? (
+              <BookingForm
+                carId={car.id}
+                pricePerDay={car.pricePerDay}
+                bookedDates={car.bookedDates ?? []}
+                onDatesConflict={() => {
+                  setLoadedCarId(null);
+                  setRefreshVersion((version) => version + 1);
+                }}
+              />
+            ) : user ? (
+              <p className="mt-5 rounded-xl bg-background px-4 py-3 text-center text-xs font-medium text-muted">Only customer accounts can book a car.</p>
             ) : (
               <Link href={`/login?returnTo=${encodeURIComponent(`/cars/${car.id}`)}`} className="mt-5 flex min-h-12 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover">
                 Sign in to book
               </Link>
             )}
-            <p className="mt-3 text-center text-xs text-muted">Availability is confirmed by the server during booking.</p>
+            {user?.role === "CUSTOMER" && <p className="mt-3 text-center text-xs text-muted">Availability is confirmed by the server during booking.</p>}
 
             <div className="mt-6 border-t border-border pt-5">
               <h3 className="text-sm font-semibold text-foreground">Unavailable dates</h3>
