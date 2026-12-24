@@ -21,11 +21,10 @@ function Feature({ icon, children }: { icon: React.ReactNode; children: React.Re
   );
 }
 
-export default function Hero() {
+export default function Hero({ today }: { today: string }) {
   const [vehicleType, setVehicleType] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-  const today = new Date().toISOString().slice(0, 10);
   return (
     <section className="relative flex min-h-[760px] flex-col justify-between overflow-x-clip bg-slate-950 px-4 pb-12 pt-14 sm:px-6 sm:pb-16 sm:pt-20 lg:min-h-[820px] lg:px-8">
       <div
