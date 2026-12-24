@@ -6,6 +6,7 @@ import { toast } from "react-hot-toast";
 import { api, ApiEnvelope, getApiError } from "@/lib/api";
 import { CarListResult, CarsQuery } from "@/types/car";
 import CarCard from "@/components/CarCard";
+import ScrollReveal from "@/components/ScrollReveal";
 
 const PAGE_SIZE = 9;
 
@@ -128,7 +129,7 @@ export default function CarsListing() {
       </section>
 
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[260px_1fr] lg:px-8 lg:py-10">
-        <aside className="h-fit rounded-md border border-border bg-surface p-5 shadow-sm">
+        <ScrollReveal className="h-fit"><aside className="h-fit rounded-md border border-border bg-surface p-5 shadow-sm">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="text-lg font-semibold text-foreground">Filters</h2>
             <button type="button" onClick={() => router.push("/cars")} className="text-xs font-semibold text-primary hover:text-primary-hover">Clear all</button>
@@ -163,9 +164,9 @@ export default function CarsListing() {
             </FilterSelect>
             <button type="submit" className="h-11 w-full rounded-xl bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover">Apply filters</button>
           </form>
-        </aside>
+        </aside></ScrollReveal>
 
-        <section aria-label="Car search results">
+        <ScrollReveal delay={100}><section aria-label="Car search results">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted" aria-live="polite">
               {isLoading ? "Loading cars…" : `${pagination?.total ?? 0} ${pagination?.total === 1 ? "car" : "cars"} found`}
@@ -187,8 +188,10 @@ export default function CarsListing() {
             </div>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {cars.map((car) => (
-                <CarCard key={car.id} car={car} />
+              {cars.map((car, index) => (
+                <ScrollReveal key={car.id} delay={index * 75}>
+                  <CarCard car={car} />
+                </ScrollReveal>
               ))}
             </div>
           )}
@@ -200,7 +203,7 @@ export default function CarsListing() {
               <button type="button" disabled={currentPage >= pagination.totalPages} onClick={() => router.push(updatePageQuery(currentParams, currentPage + 1))} className="rounded-lg border border-border bg-surface px-4 py-2 text-sm font-semibold text-foreground disabled:cursor-not-allowed disabled:opacity-40">Next</button>
             </nav>
           )}
-        </section>
+        </section></ScrollReveal>
       </div>
     </main>
   );

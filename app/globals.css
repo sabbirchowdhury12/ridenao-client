@@ -97,6 +97,22 @@ body {
 .hero-enter-4 { animation-delay: 420ms; }
 .hero-enter-5 { animation-delay: 560ms; }
 
+.scroll-reveal {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.scroll-reveal-pending {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.scroll-reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 600ms cubic-bezier(0.2, 0.75, 0.25, 1), transform 600ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
 .topbar-marquee {
   animation: topbar-marquee-scroll 32s linear infinite;
 }
@@ -112,6 +128,13 @@ body {
   .topbar-marquee,
   .hero-enter {
     animation: none;
+  }
+
+  .scroll-reveal-pending,
+  .scroll-reveal-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
 

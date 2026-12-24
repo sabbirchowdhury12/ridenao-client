@@ -24,6 +24,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { api, ApiEnvelope, getApiError } from "@/lib/api";
 import { Car as CarData } from "@/types/car";
 import BookingForm from "@/components/BookingForm";
+import ScrollReveal from "@/components/ScrollReveal";
 
 type DetailTab = "about" | "features" | "policy";
 
@@ -147,7 +148,7 @@ export default function CarDetails({ carId }: { carId: string }) {
           <ArrowLeft aria-hidden="true" className="size-4" /> Back to cars
         </Link>
 
-        <section aria-label="Car overview" className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(340px,0.8fr)] lg:items-stretch">
+        <ScrollReveal className="mt-5"><section aria-label="Car overview" className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(340px,0.8fr)] lg:items-stretch">
           <div className="min-w-0">
             <div className="group relative aspect-[16/10] overflow-hidden rounded-2xl bg-slate-100 shadow-sm sm:aspect-[1.65/1]">
               {activeImage ? (
@@ -195,9 +196,9 @@ export default function CarDetails({ carId }: { carId: string }) {
             </div>
             {car.owner?.name && <p className="mt-4 text-xs text-muted">Listed by <span className="font-semibold text-foreground">{car.owner.name}</span></p>}
           </section>
-        </section>
+        </section></ScrollReveal>
 
-        <section className="mt-6 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm" aria-label="Car information">
+        <ScrollReveal className="mt-6"><section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm" aria-label="Car information">
           {tabs.length > 0 && (
             <div role="tablist" aria-label="Car details" className="flex gap-1 overflow-x-auto border-b border-border px-3 sm:px-5">
               {tabs.map((tab) => (
@@ -237,9 +238,9 @@ export default function CarDetails({ carId }: { carId: string }) {
               <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">{car.rentalPolicy}</p>
             </div>
           )}
-        </section>
+        </section></ScrollReveal>
 
-        <section id="booking" className="mt-6 scroll-mt-6 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-7">
+        <ScrollReveal className="mt-6"><section id="booking" className="scroll-mt-6 rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-7">
           <div className="border-b border-border pb-5"><p className="text-xs font-semibold uppercase tracking-wider text-primary">Booking</p><h2 className="mt-1 text-xl font-semibold text-foreground">Reserve this car</h2></div>
           <p className="mt-4 text-sm leading-6 text-muted">Choose your trip dates when you’re ready to request this car.</p>
           {isAuthLoading ? (
@@ -271,7 +272,7 @@ export default function CarDetails({ carId }: { carId: string }) {
               </div>
             </div>
           )}
-        </section>
+        </section></ScrollReveal>
       </div>
     </main>
   );

@@ -434,3 +434,11 @@ For each future client task, add the goal, files/features changed, important dec
 - Confirmed `authenticate` reloads the account from the database on each request and rejects blocked users, so a previously issued token does not retain access after blocking. Admin route middleware returns 403 for other roles.
 - Verification: client TypeScript check and `git diff --check` pass.
 - Suggested commit: `feat(admin): add payment records dashboard`
+
+### Task 49 - Add car-rental style scroll reveals (2026-12-24)
+
+- Added a reusable `ScrollReveal` wrapper using Intersection Observer with a one-time fade and upward motion, matching the car-rental section reveal pattern without adding a dependency.
+- Applied reveals to homepage available-car heading/cards and Why Choose RideNao heading/cards, plus the car listing filters/results/cards, car detail overview/info/booking sections, and footer. Existing hero entrance animation was left unchanged.
+- Honors reduced-motion preferences and shows content immediately when Intersection Observer is unavailable.
+- Verification: client TypeScript check and `git diff --check` pass.
+- Suggested commit: `feat(ui): add scroll reveal animations to page sections`
