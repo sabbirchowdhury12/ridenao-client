@@ -4,7 +4,6 @@ Next.js App Router frontend for **RideNao**, a car rental platform where custome
 
 - **Live site:** `https://ridenao.vercel.app`
 - **Live API:** `https://ridenao-server-gfq6cy-ee4849-139-99-96-26.sslip.io/` (`ridenao-server/`)
-- **Detailed architecture & task log:** [`architecture.md`](./architecture.md)
 - **Google sign-in setup:** [`GOOGLE_AUTH_SETUP.md`](./GOOGLE_AUTH_SETUP.md)
 
 ## What this project does
