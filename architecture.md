@@ -294,67 +294,67 @@ For each future client task, add the goal, files/features changed, important dec
 - Added a homepage ‚ÄúWhy choose RideNao?‚Äù section modeled on the car-rental project‚Äôs centered section intro and alternating image/copy feature rows, with RideNao-specific booking and product benefits.
 - Verification: client lint and TypeScript pass; lint retains existing remote car-image warnings.
 
-### Task 28 ó Stable footer copyright year (2026-12-24)
+### Task 28 ÔøΩ Stable footer copyright year (2026-12-24)
 
 - Replaced the render-time `new Date().getFullYear()` in the shared footer with the current site year (`2026`) so Next.js can prerender the route without depending on a changing runtime value.
 - Verification: lint and TypeScript checks run after the footer update.
 - Suggested commit: `fix(client): use stable footer copyright year`
 
-### Task 29 ó Center auth branding and remove form icon (2026-12-24)
+### Task 29 ÔøΩ Center auth branding and remove form icon (2026-12-24)
 
 - Removed the decorative car icon from the shared login/register form and centered the RideNao logo above the form content.
 - Verification: client TypeScript and lint checks pass; existing remote-image lint warnings remain.
 - Suggested commit: `style(client): center auth logo and remove form icon`
 
-### Task 30 ó Register role selector styling (2026-12-24)
+### Task 30 ÔøΩ Register role selector styling (2026-12-24)
 
 - Styled the register role selector with a full-width custom chevron, consistent field height and spacing, and focus styling while retaining the native select and existing options.
 - Verification: client TypeScript and lint checks pass; existing remote-image lint warnings remain.
 - Suggested commit: `style(client): refine register role selector`
 
-### Task 31 ó Remove auth page headings (2026-12-24)
+### Task 31 ÔøΩ Remove auth page headings (2026-12-24)
 
-- Removed the ìCreate your accountî and ìWelcome backî headings and their supporting copy from the shared auth card, reducing the space before the sign-in controls.
+- Removed the ÔøΩCreate your accountÔøΩ and ÔøΩWelcome backÔøΩ headings and their supporting copy from the shared auth card, reducing the space before the sign-in controls.
 - Verification: client TypeScript and lint checks pass; existing remote-image lint warnings remain.
 - Suggested commit: `style(client): remove auth form headings`
 
-### Task 32 ó Restore auth subtitle (2026-12-24)
+### Task 32 ÔøΩ Restore auth subtitle (2026-12-24)
 
 - Restored the login/register supporting subtitle under the centered RideNao logo while keeping the page headings removed and spacing compact.
 - Suggested commit: `style(client): restore auth page subtitle`
 
-### Task 33 ó Match auth card radius to car cards (2026-12-24)
+### Task 33 ÔøΩ Match auth card radius to car cards (2026-12-24)
 
 - Updated the shared login/register card outer radius from `rounded-2xl` to `rounded-md`, matching the homepage car card.
 - Suggested commit: `style(client): match auth card radius to car cards`
 
-### Task 34 ó Google sign-in configuration guide (2026-12-24)
+### Task 34 ÔøΩ Google sign-in configuration guide (2026-12-24)
 
 - Documented Google OAuth Web client setup, authorized JavaScript origins, development and production environment variables, and the existing client-to-server ID-token verification flow in `GOOGLE_AUTH_SETUP.md`.
 - Updated `.env.example` with the public client ID placeholder and clarified that it must match server `GOOGLE_CLIENT_ID`; improved the unconfigured button label and setup hint.
 - No real Google client ID was available in the workspace, so live sign-in cannot be completed until the owner creates a Google OAuth client and adds the ID to both app environments.
 - Suggested commit: `docs(auth): document Google sign-in setup`
 
-### Task 35 ó Google button width warning (2026-12-24)
+### Task 35 ÔøΩ Google button width warning (2026-12-24)
 
 - Changed the Google Identity Services button width from the invalid percentage value to a supported pixel width (`240`).
 - The hydration diff in the supplied browser log is from `data-temp-mail-org` and autofill styles injected into the email input, consistent with a browser extension modifying the DOM before hydration; verify in a clean profile or with that extension disabled.
 - Verification: client TypeScript and lint checks pass; lint reports existing remote-image warnings.
 - Suggested commit: `fix(auth): set Google button width in pixels`
 
-### Task 36 ó Google first-login role selection (2026-12-24)
+### Task 36 ÔøΩ Google first-login role selection (2026-12-24)
 
 - Updated the Google auth flow so an existing account signs in with its stored role, while a verified Google identity with no RideNao account is asked to choose Customer or Owner before account creation.
 - The server accepts only CUSTOMER/OWNER for Google signup and does not create a user before the choice. The client keeps the verified Google ID token only in component memory; closing the page cancels the incomplete signup and repeats role selection on the next attempt.
 - Updated `GOOGLE_AUTH_SETUP.md` to describe the role-selection behavior.
 - Suggested commit: `feat(auth): ask new Google users to choose a role`
 
-### Task 37 ó Dashboard logout destination (2026-12-24)
+### Task 37 ÔøΩ Dashboard logout destination (2026-12-24)
 
 - Changed customer, owner, and admin dashboard logout actions to clear the session and redirect to the homepage (`/`).
 - Suggested commit: `fix(auth): return to homepage after logout`
 
-### Task 38 ó Car details gallery and database-backed information (2026-12-24)
+### Task 38 ÔøΩ Car details gallery and database-backed information (2026-12-24)
 
 - Redesigned the car detail view with a responsive cover-first image gallery, thumbnails and previous/next controls, type and spec cards, conditional About/Features/Rental Policy tabs, and key highlights. Reviews and ratings are omitted. The car name appears once; the existing `BookingForm` component and props remain unchanged and are placed in a bottom booking section.
 - Added `images`, `features`, `mileage`, `bootSpace`, and `rentalPolicy` to the Car schema, API validation/selection, and owner create/edit form.
@@ -362,7 +362,7 @@ For each future client task, add the goal, files/features changed, important dec
 - Verification: client TypeScript and lint pass with three existing remote-image warnings; server TypeScript passes. Migration deployment and demo seed completed successfully.
 - Suggested commit: `feat(cars): add data-backed car detail gallery`
 
-### Task 39 ó Booking form redesign and requested handoff details (2026-12-24)
+### Task 39 ÔøΩ Booking form redesign and requested handoff details (2026-12-24)
 
 - Verified that the existing booking flow already prevents past and booked-date ranges, calculates inclusive days and estimated total, sends a booking request, and implements a 15-minute server-side pending hold with expiry cleanup. Kept these rules and the original booking endpoint.
 - Redesigned the form with a database-backed car photo/name/spec/rate summary, pickup and return dates and times, unavailable dates, a summary of dates/times/location/duration/estimated total, and a Confirm Booking button.
@@ -372,19 +372,19 @@ For each future client task, add the goal, files/features changed, important dec
 - Verification: client and server TypeScript pass; client lint passes with three existing remote-image warnings; additive booking-time migration applied successfully.
 - Suggested commit: `feat(bookings): redesign car booking form`
 
-### Task 40 ó Car listing filters and select styling (2026-12-24)
+### Task 40 ÔøΩ Car listing filters and select styling (2026-12-24)
 
 - Verified filter submission preserves values in the URL and sends search, vehicle type, transmission, fuel, location, price bounds, sort field/order, and page to the server. Server query validation and Prisma filters implement each field; pagination links preserve active filters.
 - Restyled all five native select controls with a consistent custom chevron, right-side spacing, hover and focus states. Native selection and URL behavior remain unchanged.
 - Suggested commit: `style(cars): refine listing filter selects`
 
-### Task 41 ó Cars page hero typography and background (2026-12-24)
+### Task 41 ÔøΩ Cars page hero typography and background (2026-12-24)
 
 - Replaced the `/cars` hero solid background with `public/car-page.jpeg` and a dark image overlay for text contrast.
 - Increased the hero eyebrow, heading, and supporting copy sizes and weights while preserving their text.
 - Suggested commit: `style(cars): enhance listing hero typography and image`
 
-### Task 42 ó Cars listing hero weight and card radii (2026-12-24)
+### Task 42 ÔøΩ Cars listing hero weight and card radii (2026-12-24)
 
 - Reduced the `/cars` hero eyebrow and title from bold to semibold.
 - Matched the left filter panel and loading skeleton card corners to the car card radius (`rounded-md`).
@@ -398,3 +398,8 @@ For each future client task, add the goal, files/features changed, important dec
 - Added nullable booking location columns through an additive migration and deployed it without resetting the database. Booking creation validates and saves the addresses; existing records remain valid and show no address until edited through a new booking.
 - Customer, owner, and admin booking records display saved pickup/drop-off addresses. Existing booking date/time behavior remains.
 - Suggested commit: `feat(bookings): save pickup and drop-off addresses`
+
+### Task 44 ‚Äî Car mark favicon (2026-12-24)
+
+- Added `app/icon.svg` using the car-and-road mark from the shared navbar logo, with no RIDENAO wordmark. Next.js serves it as the site favicon.
+- Suggested commit: `feat(branding): use car mark as favicon`
