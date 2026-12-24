@@ -216,15 +216,17 @@ export default function AuthCard({ mode }: AuthCardProps) {
           <>
         {googleClientId ? (
           <GoogleOAuthProvider clientId={googleClientId}>
-            <GoogleLogin
-              onSuccess={({ credential }) => void handleGoogleSuccess(credential)}
-              onError={() => toast.error("Google sign-in failed. Please try again.")}
-              width={240}
-              text="continue_with"
-              shape="rectangular"
-              theme="outline"
-              size="large"
-            />
+            <div className="w-full [&>div]:!w-full [&_iframe]:!w-full">
+              <GoogleLogin
+                onSuccess={({ credential }) => void handleGoogleSuccess(credential)}
+                onError={() => toast.error("Google sign-in failed. Please try again.")}
+                width={400}
+                text="continue_with"
+                shape="rectangular"
+                theme="outline"
+                size="large"
+              />
+            </div>
           </GoogleOAuthProvider>
         ) : (
           <button

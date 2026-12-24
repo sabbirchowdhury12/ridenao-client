@@ -14,7 +14,7 @@ export default function CarDetailsPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<main className="mx-auto w-full max-w-6xl flex-1 animate-pulse px-4 py-8"><div className="h-80 rounded-3xl bg-slate-200" /></main>}>
+    <Suspense fallback={<main className="mx-auto w-full flex-1 animate-pulse px-4 py-8"><div className="h-80 rounded-3xl bg-slate-200" /></main>}>
       <CarDetailsContent params={params} />
     </Suspense>
   );

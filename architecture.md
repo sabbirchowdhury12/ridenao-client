@@ -442,3 +442,146 @@ For each future client task, add the goal, files/features changed, important dec
 - Honors reduced-motion preferences and shows content immediately when Intersection Observer is unavailable.
 - Verification: client TypeScript check and `git diff --check` pass.
 - Suggested commit: `feat(ui): add scroll reveal animations to page sections`
+
+### Task 50 - Navbar section link (2026-12-24)
+
+- Removed the About Us menu item and renamed How it works to Why choose RideNao?, linking it to the existing `#why-choose-us` section on the homepage.
+- Suggested commit: `fix(nav): link menu to why choose section`
+
+### Task 51 - Match car detail card radius (2026-12-24)
+
+- Standardized card and panel corners across CarDetails and BookingForm to `rounded-md`, matching the car card. This includes gallery/card shells, skeleton and error cards, booking summary/form panels, calendar, and nested panels and controls.
+- Verification: client TypeScript check and `git diff --check` pass.
+- Suggested commit: `style(cars): match detail card radius to car cards`
+
+### Task 52 - Replace car spec icons with inline SVG (2026-12-24)
+
+- Removed the white icon tile/background from the six car overview spec cards and replaced Lucide icons with compact inline SVGs for vehicle type, year, seats, transmission, fuel, and location.
+- Verification: client TypeScript check and `git diff --check` pass.
+- Suggested commit: `style(cars): use plain SVG icons in spec cards`
+
+### Task 53 - Two-column vehicle specs (2026-12-24)
+
+- Kept the car overview spec cards in a two-column grid at all breakpoints so each row shows two specs.
+- Suggested commit: `style(cars): keep vehicle specs in two columns`
+
+### Task 54 - Stack About and Key highlights (2026-12-24)
+
+- Moved the Key highlights panel below About this car instead of beside it. Highlight items use three columns from the small-screen breakpoint upward, with one column on narrow phones.
+- Suggested commit: `style(cars): stack highlights below car description`
+
+### Task 55 - Full-width Google auth button (2026-12-24)
+
+- Made the Google sign-in button fill the shared auth card width on both login and register forms, including the responsive Google iframe wrapper.
+- Suggested commit: `style(auth): make Google sign-in button full width`
+
+### Task 56 - Remove duplicated car summary from booking form (2026-12-24)
+
+- Removed the repeated car photo, name, specs, and location block from the booking form. Kept the daily price visible in its own compact row.
+- Suggested commit: `style(bookings): remove duplicate car summary`
+
+### Task 57 - Align daily rate with booking heading (2026-12-24)
+
+- Moved the per-day price beside the Booking / Reserve this car heading and removed the redundant price row inside the form.
+- Suggested commit: `style(bookings): align daily rate with section heading`
+
+### Task 58 - Remove booking map preview (2026-12-24)
+
+- Removed the embedded Google Map and directions link from the booking form. Pickup/drop-off address fields and their booking summary remain.
+- Suggested commit: `style(bookings): remove map preview from booking form`
+
+### Task 59 - Align pickup and drop-off fields (2026-12-24)
+
+- Gave both booking location fields matching label, input, and helper row heights so the inputs align in the two-column layout.
+- Suggested commit: `style(bookings): align location form fields`
+
+### Task 60 - Consistent customer dashboard sidebar (2026-12-24)
+
+- Replaced the Customer workspace label with the navbar BrandLogo in both customer dashboard sidebars. Added the same SVG menu icons to Overview, My bookings, and Find a car links on the bookings page.
+- Suggested commit: `style(dashboard): unify customer sidebar branding and icons`
+
+### Task 61 - Expand customer dashboard content width (2026-12-24)
+
+- Removed `max-w-6xl` from the customer overview and bookings content containers so both pages fill the available width beside the sidebar.
+- Suggested commit: `style(dashboard): expand customer content width`
+
+### Task 62 - Simplify customer dashboard headers (2026-12-24)
+
+- Removed the RideNao / Customer breadcrumb and Customer account badge from customer overview and bookings headers.
+- Restyled both customer logout actions as compact red-outline buttons with an inline logout icon. Owner/admin headers retain their role labels.
+- Suggested commit: `style(dashboard): simplify customer headers and logout`
+
+### Task 63 - Standardize customer dashboard card styling (2026-12-24)
+
+- Matched customer overview stat/action cards, booking stats, bookings container, loading cards, and car image corners to `rounded-md`. Retained the existing thin borders and subtle `shadow-sm` treatment for card surfaces.
+- Verification: client TypeScript check and `git diff --check` pass.
+- Suggested commit: `style(dashboard): standardize customer card surfaces`
+
+### Task 64 - Refine customer trips list and filter select (2026-12-24)
+
+- Changed booking entries to distinct bordered, subtly shadowed cards with consistent `rounded-md` corners and spacing.
+- Restyled the status filter as a full-width-aware custom-chevron select with matching border, focus, and hover states; filter behavior is unchanged.
+- Verification: client TypeScript check and `git diff --check` pass.
+- Suggested commit: `style(bookings): refine trips list and status filter`
+
+### Task 65 - Remove customer booking delete control (2026-12-24)
+
+- Removed the delete button and confirmation UI from the customer booking list. Pending booking date changes, Pay Now, and cancellation remain available.
+- Suggested commit: `style(bookings): remove delete action from customer list`
+
+### Task 66 - Reuse booking calendar for date edits (2026-12-24)
+
+- Replaced native date inputs in the pending booking date editor with the same custom date picker used in the booking form. The pickup picker rejects past dates; the return picker enforces the pickup date. The server remains responsible for final availability checks.
+- Verification: client TypeScript check and `git diff --check` pass.
+- Suggested commit: `style(bookings): reuse custom date picker for edits`
+
+### Task 67 - Prevent date picker clipping in bookings list (2026-12-24)
+
+- Removed overflow clipping from the customer trips panel so the custom date picker popup can extend beyond the card while keeping its border, radius, and shadow.
+- Suggested commit: `fix(bookings): prevent date picker popup clipping`
+
+### Task 68 - Shorten booking cancellation toast (2026-12-24)
+
+- Updated the customer cancellation success toast to say `Booking cancelled` without the extra dates-released wording.
+- Suggested commit: `copy(bookings): simplify cancellation toast`
+
+### Task 69 - Standardize dashboard navigation and cards (2026-12-24)
+
+- Added a shared inline SVG dashboard icon component and used it for desktop and mobile customer, owner, and admin navigation, including a distinct Payments icon.
+- Matched overview/stat/listing card and loading placeholder corners across all role dashboards to `rounded-md`.
+- Removed the Owner account badge and RideNao / Owner breadcrumb from owner dashboard headers.
+- Verification: TypeScript check and `git diff --check` pass.
+- Suggested commit: `style(dashboard): unify role menus and card corners`
+
+### Task 70 - Expand page width and unify logout controls (2026-12-24)
+
+- Removed every `max-w-6xl` constraint in the client app, including the car detail loading fallback and owner/admin dashboard content containers.
+- Matched owner and admin logout buttons to the customer dashboard red-outline button with the shared inline logout icon and focus treatment.
+- Verification: TypeScript check and `git diff --check` pass.
+- Suggested commit: `style(layout): expand page width and unify logout buttons`
+
+### Task 71 - Restyle dashboard filter selects (2026-12-24)
+
+- Gave owner booking and inventory status filters, admin booking/payment status filters, and admin role/access filters matching control height, border, radius, type size, hover, focus, and focus ring styles.
+- Kept each select's existing native options and filtering behavior; the customer booking status selector already had the custom chevron and matching treatment.
+- Verification: TypeScript check and `git diff --check` pass.
+- Suggested commit: `style(dashboard): unify filter select controls`
+
+### Task 72 - Restyle owner listing status filters (2026-12-24)
+
+- Replaced the default owner inventory and booking status select rendering with a shared `FilterSelect` control using a custom SVG chevron, matching `rounded-md` border, hover, and focus styles.
+- Kept both filters' existing values and update handlers.
+- Verification: TypeScript check and `git diff --check` pass.
+- Suggested commit: `style(owner): polish listing and booking filters`
+
+### Task 73 - Simplify admin dashboard headers (2026-12-24)
+
+- Removed the `RideNao / Admin` breadcrumb and `Admin account` badge from the admin users, bookings, and payments pages.
+- Kept page headings, descriptions, and logout controls.
+- Verification: TypeScript check and `git diff --check` pass.
+- Suggested commit: `style(admin): simplify dashboard headers`
+
+### Task 73 - Simplify admin dashboard headers (2026-12-24)
+
+- Removed the RideNao / Admin breadcrumb and Admin account badge from admin overview, users, bookings, and payments headers.
+- Suggested commit: `style(admin): simplify dashboard headers`

@@ -8,8 +8,7 @@ import { dashboardPath } from "@/lib/api";
 
 const primaryLinks = [
   { label: "Browse cars", href: "/cars" },
-  { label: "How it works", href: "/#how-it-works" },
-  { label: "About us", href: "/#about" },
+  { label: "Why choose RideNao?", href: "/#why-choose-us" },
 ];
 
 const noopSubscribe = () => () => {};
@@ -31,7 +30,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-surface/95 shadow-sm backdrop-blur-md">
-      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 ">
+      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 md:px-0 ">
         <Link
           href="/"
           onClick={closeMenu}

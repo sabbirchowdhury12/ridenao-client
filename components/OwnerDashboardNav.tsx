@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DashboardIcon from "@/components/DashboardIcon";
 
 const links = [
   { label: "Overview", href: "/dashboard/owner" },
@@ -14,9 +15,9 @@ export default function OwnerDashboardNav({ active }: { active: (typeof links)[n
           key={link.href}
           href={link.href}
           aria-current={active === link.href ? "page" : undefined}
-          className={`shrink-0 rounded-lg px-3 py-2 text-sm font-medium ${active === link.href ? "bg-red-50 font-semibold text-primary" : "border border-border bg-surface text-slate-600"}`}
+          className={`inline-flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium ${active === link.href ? "bg-red-50 font-semibold text-primary" : "border border-border bg-surface text-slate-600"}`}
         >
-          {link.label}
+          <DashboardIcon name={link.label} />{link.label}
         </Link>
       ))}
     </nav>
