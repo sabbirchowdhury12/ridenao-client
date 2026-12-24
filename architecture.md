@@ -418,3 +418,11 @@ For each future client task, add the goal, files/features changed, important dec
 - Replaced a stray Windows-1252 en dash byte in `app/dashboard/owner/cars/page.tsx` with its UTF-8 encoding, restoring valid source parsing while preserving the `18–22 km/L` placeholder.
 - Verification: UTF-8 decoding and client TypeScript check pass.
 - Suggested commit: `fix(owner): restore UTF-8 car form source`
+
+### Task 47 - Owner dashboard checklist audit (2026-12-24)
+
+- Verified owner login routing, role redirects, owner-scoped car and booking APIs, form validation, soft car removal, booking filters/pagination, payment/status display, paid-only approval/rejection, sequential trip status changes, and loading/empty/error states.
+- Added a mobile owner menu to overview, My Cars, and Booking Requests. Added Pending Requests to the owner overview stats.
+- Tightened total earnings to count only bookings with a successful payment and no pending refund. Owner blocking is checked against the database by authentication on every API request; non-owner roles are rejected by owner route guards.
+- Verification: client and server TypeScript checks pass; owner UI source files decode as valid UTF-8; `git diff --check` passes.
+- Suggested commit: `feat(owner): complete dashboard menu and earnings stats`

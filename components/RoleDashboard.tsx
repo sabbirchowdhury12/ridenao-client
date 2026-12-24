@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { api, ApiEnvelope, dashboardPath, getApiError, TOKEN_KEY, UserRole } from "@/lib/api";
+import OwnerDashboardNav from "@/components/OwnerDashboardNav";
 
 type DashboardRole = "customer" | "owner" | "admin";
 type DashboardStats = Record<string, unknown>;
@@ -75,9 +76,9 @@ function getStatCards(role: DashboardRole, data: DashboardStats) {
     const bookings = (data.bookings ?? {}) as Record<string, unknown>;
     return [
       { label: "Total cars", value: cars.total },
-      { label: "Active listings", value: cars.active },
-      { label: "Total bookings", value: bookings.total },
+      { label: "Pending requests", value: bookings.paid },
       { label: "Total earnings", value: `৳${Number(data.totalEarnings ?? 0).toLocaleString()}` },
+      { label: "Active listings", value: cars.active },
     ];
   }
   const users = (data.users ?? {}) as Record<string, unknown>;
@@ -167,6 +168,7 @@ export default function RoleDashboard({ role }: { role: DashboardRole }) {
 
       <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-10">
         {role === "customer" && <nav aria-label="Customer dashboard" className="mb-5 flex gap-2 overflow-x-auto md:hidden"><Link href="/dashboard/customer" aria-current="page" className="shrink-0 rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-primary">Overview</Link><Link href="/dashboard/customer/bookings" className="shrink-0 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-slate-600">My bookings</Link><Link href="/cars" className="shrink-0 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-slate-600">Find a car</Link></nav>}
+        {role === "owner" && <OwnerDashboardNav active="/dashboard/owner" />}
         <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-medium text-muted">RideNao / {content.label}</p>
