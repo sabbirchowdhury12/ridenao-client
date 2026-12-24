@@ -22,7 +22,7 @@ type Booking = {
   payments: { id: string; status: string; amount: number; currency: string }[];
 };
 type BookingList = { bookings: Booking[]; pagination: { page: number; total: number; totalPages: number } };
-type BookingStats = { totalBookings: number; pendingBookings: number; paidBookings: number; completedBookings: number; cancelledBookings: number; upcomingBookings: number; totalSpent: number };
+type BookingStats = { totalBookings: number; pendingBookings: number; paidBookings: number; completedBookings: number; cancelledBookings: number; upcomingBookings: number; totalSpent: number; totalPaid?: number };
 type EditDates = { startDate: string; endDate: string };
 
 const filters = ["ALL", "PENDING", "PAID", "APPROVED", "PICKED_UP", "RETURNED", "COMPLETED", "CANCELLED", "EXPIRED"] as const;
@@ -46,9 +46,11 @@ export default function CustomerBookingsPage() {
   const [editDates, setEditDates] = useState<EditDates>({ startDate: "", endDate: "" });
   const [savingId, setSavingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
   const [payingId, setPayingId] = useState<string | null>(null);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (isLoading) return;
@@ -134,15 +136,30 @@ export default function CustomerBookingsPage() {
     }
   };
 
+  const cancelBooking = async (booking: Booking) => {
+    setCancellingId(booking.id);
+    try {
+      const token = window.localStorage.getItem(TOKEN_KEY);
+      await api.patch(`/api/bookings/${booking.id}/cancel`, { reason: "Cancelled by customer" }, { headers: { Authorization: `Bearer ${token}` } });
+      toast.success("Booking cancelled and dates released");
+      setConfirmCancelId(null);
+      refreshBookings();
+    } catch (error) {
+      toast.error(getApiError(error, "Could not cancel booking."));
+    } finally {
+      setCancellingId(null);
+    }
+  };
+
   if (isLoading || !user || user.role !== "CUSTOMER") {
     return <main className="flex min-h-[60vh] flex-1 items-center justify-center bg-background"><p className="text-sm text-muted">Loading your bookings…</p></main>;
   }
 
   const statCards = [
     { label: "Total bookings", value: stats?.totalBookings ?? 0 },
-    { label: "Upcoming", value: stats?.upcomingBookings ?? 0 },
     { label: "Pending", value: stats?.pendingBookings ?? 0 },
-    { label: "Total spent", value: money(stats?.totalSpent ?? 0) },
+    { label: "Completed", value: stats?.completedBookings ?? 0 },
+    { label: "Total paid", value: money(stats?.totalPaid ?? stats?.totalSpent ?? 0) },
   ];
 
   return (
@@ -156,6 +173,11 @@ export default function CustomerBookingsPage() {
         </nav>
       </aside>
       <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-10">
+        <nav aria-label="Customer dashboard" className="mb-5 flex gap-2 overflow-x-auto md:hidden">
+          <Link href="/dashboard/customer" className="shrink-0 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-slate-600">Overview</Link>
+          <Link href="/dashboard/customer/bookings" aria-current="page" className="shrink-0 rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-primary">My bookings</Link>
+          <Link href="/cars" className="shrink-0 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-slate-600">Find a car</Link>
+        </nav>
         <header className="mb-7 flex flex-wrap items-center justify-between gap-3">
           <div><p className="text-sm font-medium text-muted">RideNao / Customer</p><h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">My bookings</h1><p className="mt-1 text-sm text-muted">Review your trips, payment status, and pending requests.</p></div>
           <div className="flex items-center gap-3"><span className="rounded-full border border-primary/15 bg-red-50 px-3 py-1.5 text-xs font-semibold text-primary">Customer account</span><button type="button" onClick={() => { logout(); router.replace("/"); }} className="rounded-lg border border-border bg-surface px-3 py-2 text-sm font-semibold text-foreground hover:bg-background">Log out</button></div>
@@ -185,6 +207,9 @@ export default function CustomerBookingsPage() {
               {booking.status === "PENDING" && <div className="mt-4 border-t border-border pt-4">
                 <div className="mb-3"><button type="button" disabled={payingId === booking.id} onClick={() => void payNow(booking)} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{payingId === booking.id ? "Opening secure checkout…" : "Pay now"}</button></div>
                 {editing === booking.id ? <div className="flex flex-wrap items-end gap-3"><label className="grid gap-1 text-xs font-semibold text-slate-600">Pickup date<input type="date" min={today()} value={editDates.startDate} onChange={(event) => setEditDates((current) => ({ ...current, startDate: event.target.value }))} className="min-h-10 rounded-lg border border-border bg-white px-3 text-sm text-foreground" /></label><label className="grid gap-1 text-xs font-semibold text-slate-600">Return date<input type="date" min={editDates.startDate || today()} value={editDates.endDate} onChange={(event) => setEditDates((current) => ({ ...current, endDate: event.target.value }))} className="min-h-10 rounded-lg border border-border bg-white px-3 text-sm text-foreground" /></label><button type="button" disabled={savingId === booking.id || !editDates.startDate || !editDates.endDate} onClick={() => void saveDates(booking)} className="min-h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-white disabled:opacity-50">{savingId === booking.id ? "Saving…" : "Save dates"}</button><button type="button" disabled={savingId === booking.id} onClick={() => setEditing(null)} className="min-h-10 rounded-lg border border-border px-4 text-sm font-semibold text-foreground">Cancel</button><p className="basis-full text-xs text-muted">Availability and the revised total are checked by the server.</p></div> : <div className="flex flex-wrap items-center gap-3"><button type="button" onClick={() => { setEditing(booking.id); setConfirmDeleteId(null); setEditDates({ startDate: dateOnly(booking.startDate), endDate: dateOnly(booking.endDate) }); }} className="rounded-lg border border-border px-3 py-2 text-sm font-semibold text-foreground hover:bg-background">Change dates</button>{confirmDeleteId === booking.id ? <div className="flex flex-wrap items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-2"><span className="px-2 text-sm font-medium text-red-800">Delete this pending booking?</span><button type="button" disabled={deletingId === booking.id} onClick={() => void deleteBooking(booking)} className="rounded-md bg-red-700 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">{deletingId === booking.id ? "Deleting…" : "Yes, delete"}</button><button type="button" disabled={deletingId === booking.id} onClick={() => setConfirmDeleteId(null)} className="rounded-md border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-800">Keep booking</button></div> : <button type="button" onClick={() => { setEditing(null); setConfirmDeleteId(booking.id); }} className="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Delete</button>}</div>}
+              </div>}
+              {["PENDING", "PAID", "APPROVED"].includes(booking.status) && <div className="mt-3">
+                {confirmCancelId === booking.id ? <div className="flex flex-wrap items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-2"><span className="px-2 text-sm font-medium text-red-800">Cancel this booking and release its dates?</span><button type="button" disabled={cancellingId === booking.id} onClick={() => void cancelBooking(booking)} className="rounded-md bg-red-700 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">{cancellingId === booking.id ? "Cancelling..." : "Confirm cancellation"}</button><button type="button" disabled={cancellingId === booking.id} onClick={() => setConfirmCancelId(null)} className="rounded-md border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-800">Keep booking</button></div> : <button type="button" onClick={() => { setEditing(null); setConfirmDeleteId(null); setConfirmCancelId(booking.id); }} className="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Cancel booking</button>}
               </div>}
             </article>;
           })}</div>}

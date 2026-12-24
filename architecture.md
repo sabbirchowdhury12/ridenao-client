@@ -403,3 +403,18 @@ For each future client task, add the goal, files/features changed, important dec
 
 - Added `app/icon.svg` using the car-and-road mark from the shared navbar logo, with no RIDENAO wordmark. Next.js serves it as the site favicon.
 - Suggested commit: `feat(branding): use car mark as favicon`
+
+### Task 45 - Customer dashboard checklist audit (2026-12-24)
+
+- Customer login already defaults to the role dashboard; returnTo remains supported. Both dashboard pages check CUSTOMER role, and customer APIs require authentication and filter booking reads/stats by the authenticated customer ID.
+- Added the requested overview stats: total bookings, pending bookings, completed bookings, and total paid. Total paid sums SUCCESS payment rows for the signed-in customer.
+- Added the missing customer cancellation action with an in-page confirmation. The existing server endpoint allows only PENDING, PAID, and APPROVED bookings owned by that customer, records refund due when appropriate, and releases the booked dates.
+- Added the customer menu to mobile layouts. The bookings list already had own-bookings data, date/price/status/payment display, status filtering, pagination, pending date changes and deletion, Pay Now, loading/error/empty states, and a login return URL. Added booking time/location fields to the paged server response.
+- Verification: client and server TypeScript checks pass; `git diff --check` passes. Existing workspace changes were left in place.
+- Suggested commit: `feat(customer): complete dashboard booking actions and stats`
+
+### Task 46 - Restore owner car form source encoding (2026-12-24)
+
+- Replaced a stray Windows-1252 en dash byte in `app/dashboard/owner/cars/page.tsx` with its UTF-8 encoding, restoring valid source parsing while preserving the `18–22 km/L` placeholder.
+- Verification: UTF-8 decoding and client TypeScript check pass.
+- Suggested commit: `fix(owner): restore UTF-8 car form source`

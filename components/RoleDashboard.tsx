@@ -65,9 +65,9 @@ function getStatCards(role: DashboardRole, data: DashboardStats) {
   if (role === "customer") {
     return [
       { label: "Total bookings", value: data.totalBookings },
-      { label: "Upcoming", value: data.upcomingBookings },
-      { label: "Paid bookings", value: data.paidBookings },
-      { label: "Total spent", value: `৳${Number(data.totalSpent ?? 0).toLocaleString()}` },
+      { label: "Pending", value: data.pendingBookings },
+      { label: "Completed", value: data.completedBookings },
+      { label: "Total paid", value: `৳${Number(data.totalPaid ?? 0).toLocaleString()}` },
     ];
   }
   if (role === "owner") {
@@ -166,6 +166,7 @@ export default function RoleDashboard({ role }: { role: DashboardRole }) {
       </aside>
 
       <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-10">
+        {role === "customer" && <nav aria-label="Customer dashboard" className="mb-5 flex gap-2 overflow-x-auto md:hidden"><Link href="/dashboard/customer" aria-current="page" className="shrink-0 rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-primary">Overview</Link><Link href="/dashboard/customer/bookings" className="shrink-0 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-slate-600">My bookings</Link><Link href="/cars" className="shrink-0 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-slate-600">Find a car</Link></nav>}
         <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-medium text-muted">RideNao / {content.label}</p>
