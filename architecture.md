@@ -426,3 +426,11 @@ For each future client task, add the goal, files/features changed, important dec
 - Tightened total earnings to count only bookings with a successful payment and no pending refund. Owner blocking is checked against the database by authentication on every API request; non-owner roles are rejected by owner route guards.
 - Verification: client and server TypeScript checks pass; owner UI source files decode as valid UTF-8; `git diff --check` passes.
 - Suggested commit: `feat(owner): complete dashboard menu and earnings stats`
+
+### Task 48 - Admin dashboard checklist audit (2026-12-24)
+
+- Verified admin login routing, stats for total users/cars/bookings and successful-payment revenue, user search/role/access filters and pagination, confirmation flows, self-role/self-block protections, all-bookings and refund-due display, and ADMIN-only server routing.
+- Added a mobile admin menu across overview, users, bookings, and payments. Added the missing `/dashboard/admin/payments` page using the existing ADMIN-only `/api/admin/payments` endpoint, with customer, car, amount, status, payment date, transaction, status filter, pagination, and loading/empty/error states.
+- Confirmed `authenticate` reloads the account from the database on each request and rejects blocked users, so a previously issued token does not retain access after blocking. Admin route middleware returns 403 for other roles.
+- Verification: client TypeScript check and `git diff --check` pass.
+- Suggested commit: `feat(admin): add payment records dashboard`

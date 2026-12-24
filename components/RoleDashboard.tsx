@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { api, ApiEnvelope, dashboardPath, getApiError, TOKEN_KEY, UserRole } from "@/lib/api";
 import OwnerDashboardNav from "@/components/OwnerDashboardNav";
+import AdminDashboardNav from "@/components/AdminDashboardNav";
 
 type DashboardRole = "customer" | "owner" | "admin";
 type DashboardStats = Record<string, unknown>;
@@ -42,7 +43,7 @@ const dashboardContent: Record<DashboardRole, {
     label: "Admin",
     heading: "Platform overview.",
     description: "Review users, payments, and the health of the RideNao marketplace.",
-    menu: ["Overview", "Users", "All bookings"],
+    menu: ["Overview", "Users", "All bookings", "Payments"],
     statsEndpoint: "/api/admin/stats",
     action: { label: "Manage users", href: "/dashboard/admin/users" },
   },
@@ -87,7 +88,7 @@ function getStatCards(role: DashboardRole, data: DashboardStats) {
   const revenue = (data.revenue ?? {}) as Record<string, unknown>;
   return [
     { label: "Total users", value: users.total },
-    { label: "Active cars", value: cars.active },
+    { label: "Total cars", value: cars.total },
     { label: "Total bookings", value: bookings.total },
     { label: "Revenue", value: `৳${Number(revenue.totalRevenue ?? 0).toLocaleString()}` },
   ];
@@ -155,6 +156,8 @@ export default function RoleDashboard({ role }: { role: DashboardRole }) {
                   ? "/dashboard/admin/users"
                 : role === "admin" && item === "All bookings"
                   ? "/dashboard/admin/bookings"
+                : role === "admin" && item === "Payments"
+                  ? "/dashboard/admin/payments"
                 : role === "admin" && item === "Overview"
                   ? "/dashboard/admin"
                 : role === "customer"
@@ -169,6 +172,7 @@ export default function RoleDashboard({ role }: { role: DashboardRole }) {
       <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-10">
         {role === "customer" && <nav aria-label="Customer dashboard" className="mb-5 flex gap-2 overflow-x-auto md:hidden"><Link href="/dashboard/customer" aria-current="page" className="shrink-0 rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-primary">Overview</Link><Link href="/dashboard/customer/bookings" className="shrink-0 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-slate-600">My bookings</Link><Link href="/cars" className="shrink-0 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-slate-600">Find a car</Link></nav>}
         {role === "owner" && <OwnerDashboardNav active="/dashboard/owner" />}
+        {role === "admin" && <AdminDashboardNav active="/dashboard/admin" />}
         <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-medium text-muted">RideNao / {content.label}</p>
